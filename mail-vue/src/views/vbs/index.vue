@@ -684,15 +684,15 @@ onUnmounted(() => {
   background: rgba(7, 10, 15, 0.72);
   border: 1px solid rgba(34, 211, 238, 0.45);
   border-radius: 999px;
-  padding: 6px 16px;
-  font-size: 20px; font-weight: 800;
+  padding: 4px 12px;
+  font-size: 17px; font-weight: 800;
   z-index: 40;
   white-space: nowrap;
 }
-.hud-sub { font-size: 13px; font-weight: 600; color: #9db8cc; margin-left: 8px; }
+.hud-sub { font-size: 12px; font-weight: 600; color: #9db8cc; margin-left: 8px; }
 .rotate-hint {
   position: absolute;
-  top: calc(64px + env(safe-area-inset-top, 0px));
+  top: calc(116px + env(safe-area-inset-top, 0px));
   left: 50%;
   transform: translateX(-50%);
   background: rgba(7, 10, 15, 0.72);
@@ -706,14 +706,14 @@ onUnmounted(() => {
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
-  bottom: calc(10px + env(safe-area-inset-bottom, 0px));
-  width: min(640px, 92vw);
+  top: calc(52px + env(safe-area-inset-top, 0px));
+  width: min(340px, 54vw);
   z-index: 40;
   pointer-events: none;
 }
 .progress-track {
   position: relative;
-  height: 12px;
+  height: 6px;
   background: rgba(255, 255, 255, 0.16);
   border-radius: 999px;
 }
@@ -726,28 +726,29 @@ onUnmounted(() => {
 .progress-dot {
   position: absolute;
   top: 50%;
-  width: 16px; height: 16px;
+  width: 10px; height: 10px;
   border-radius: 50%;
-  border: 2px solid #fff;
+  border: 1.5px solid #fff;
   transform: translate(-50%, -50%);
   transition: left 0.3s linear;
 }
-.progress-flag { position: absolute; right: -4px; top: -18px; font-size: 16px; }
+.progress-flag { position: absolute; right: -4px; top: -11px; font-size: 11px; }
 .me-bubble {
   position: absolute;
-  top: -24px;
+  top: 9px;
   transform: translateX(-50%);
   background: #22d3ee;
   color: #06202b;
-  font-size: 11px; font-weight: 800;
+  font-size: 9px; font-weight: 800;
   border-radius: 999px;
-  padding: 1px 7px;
+  padding: 0 5px;
   transition: left 0.3s linear;
 }
 .standing-chips {
-  display: flex; flex-wrap: wrap; gap: 6px; justify-content: center;
-  margin-top: 8px;
+  display: flex; flex-wrap: wrap; gap: 4px; justify-content: center;
+  margin-top: 16px;
 }
+.standing-chip { font-size: 11px; padding: 2px 7px; }
 .countdown {
   position: absolute;
   inset: 0;
