@@ -106,6 +106,18 @@ const routes = [
                 }
             },
             {
+                // 霓虹湾飞车：联机竞速（邀请好友一起跑），游戏本体在 public/games/vice-bay-speed/
+                path: '/vbs',
+                name: 'vbs',
+                component: () => import('@/views/vbs/index.vue'),
+                meta: {
+                    title: 'viceBay',
+                    name: 'vbs',
+                    menu: true,
+                    fullscreen: true
+                }
+            },
+            {
                 // 老的炫舞邀请链接（/dance?code=）跳到钢琴，房间码带上
                 path: '/dance',
                 redirect: to => ({ name: 'piano', query: to.query })
