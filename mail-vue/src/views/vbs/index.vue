@@ -68,7 +68,7 @@
       </div>
 
       <div class="game-wrap">
-        <iframe ref="iframeRef" class="game-frame" src="/games/vice-bay-speed/index.html"
+        <iframe ref="iframeRef" class="game-frame" :src="GAME_URL"
                 :title="$t('viceBay')" allow="autoplay; fullscreen" @load="onGameLoad" />
 
         <template v-if="screen === 'race'">
@@ -112,6 +112,9 @@ import { sendMessage } from '@/request/dm.js'
 // —— 玩法：distance = 先跑满 3000 米冲线；timed = 限时 90 秒比谁跑得远 ——
 const MODE = 'distance'
 const TRACK = MODE === 'distance' ? 3000 : 100000
+// 游戏本体放在 loc.cc（GitHub Pages，比邮箱域名快），跨域用 postMessage 桥读速度/高度、发开跑指令
+const GAME_URL = 'https://yeqixuan.loc.cc/'
+const GAME_ORIGIN = 'https://yeqixuan.loc.cc'
 const TIME_LIMIT_MS = 90000
 const COLORS = ['#ff5a5a', '#3b82f6', '#22c55e', '#f59e0b', '#a855f7', '#ec4899']
 
@@ -213,23 +216,41 @@ function makeRunner(userId, name, avatar, email) {
   }
 }
 
-// —— 游戏本体桥：游戏在 iframe 里（同源），壳子读速度表算距离、到点自动点开始 ——
+// —— 游戏本体桥：游戏在 loc.cc 的 iframe 里（跨域），游戏每 200ms 把速度/高度/标题屏状态报过来，壳子发开跑指令 ——
+const bridgeState = { kmh: 0, alt: 0, titleVisible: true, at: 0 }
+function bridgeFresh() { return Date.now() - bridgeState.at < 2000 }
+function onBridgeMessage(e) {
+  if (e.origin !== GAME_ORIGIN) return
+  const d = e.data || {}
+  if (d.type !== 'vbs-state') return
+  bridgeState.kmh = Number(d.kmh) || 0
+  bridgeState.alt = Number(d.alt) || 0
+  bridgeState.titleVisible = !!d.titleVisible
+  bridgeState.at = Date.now()
+}
+function sendGameCmd(cmd) {
+  try { iframeRef.value?.contentWindow?.postMessage({ type: 'vbs-cmd', cmd }, GAME_ORIGIN) } catch {}
+}
 function gdoc() {
   try { return iframeRef.value?.contentDocument || null } catch (e) { return null }
 }
 function readKmh() {
+  if (bridgeFresh()) return bridgeState.kmh
   const el = gdoc()?.getElementById('ui-kmh')
   return el ? (parseFloat(el.textContent) || 0) : 0
 }
 function readAlt() {
+  if (bridgeFresh()) return bridgeState.alt
   const el = gdoc()?.getElementById('ui-lap')
   return el ? (parseFloat(el.textContent) || 0) : 0
 }
 function titleVisible() {
+  if (bridgeFresh()) return bridgeState.titleVisible
   const el = gdoc()?.getElementById('overlay-title')
   return !!el && el.classList.contains('visible')
 }
 function onGameLoad() {
+  sendGameCmd('ping')
   if (pendingStart) tryStartGame()
 }
 // 到出发时间：还在标题屏就直接点开始（保留选好的天气涂装）；已经自己开跑了就重载再开始，防抢跑
@@ -239,12 +260,13 @@ function startGameAtGo() {
   } else {
     pendingStart = true
     const f = iframeRef.value
-    if (f) f.src = '/games/vice-bay-speed/index.html'
+    if (f) f.src = GAME_URL + '?r=' + Date.now()
   }
 }
 function tryStartGame() {
   let tries = 0
   const attempt = () => {
+    sendGameCmd('start')
     const btn = gdoc()?.getElementById('btn-start')
     if (btn) btn.click()
     if (!titleVisible() || tries > 25) {
@@ -621,12 +643,14 @@ function stopAllTimers() {
 }
 
 onMounted(() => {
+  window.addEventListener('message', onBridgeMessage)
   document.addEventListener('fullscreenchange', onFsChange)
   const code = (route.query.code || '').toString().trim()
   if (code) doJoin(code)
 })
 
 onUnmounted(() => {
+  window.removeEventListener('message', onBridgeMessage)
   document.removeEventListener('fullscreenchange', onFsChange)
   exitImmersive()
   stopAllTimers()
