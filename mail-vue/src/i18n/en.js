@@ -37,6 +37,8 @@ const en = {
     vbsFlyHigh: 'Fly high',
     vbsFlyKing: 'Fly King',
     vbsWaitOthers: 'Waiting for the others to finish…',
+    vbsFullscreen: 'Fullscreen landscape',
+    vbsFsUnsupported: 'Fullscreen is not supported in this browser; open in Chrome for fullscreen landscape',
     raceCreateRoom: 'Create room',
     raceJoinRoom: 'Join room',
     racePractice: 'Practice solo',

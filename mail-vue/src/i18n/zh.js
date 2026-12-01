@@ -37,6 +37,8 @@ const zh = {
     vbsFlyHigh: '飞高',
     vbsFlyKing: '飞天王',
     vbsWaitOthers: '等其他人跑完…',
+    vbsFullscreen: '全屏横屏',
+    vbsFsUnsupported: '这个浏览器不支持全屏，用 Chrome 打开就能全屏横屏',
     raceCreateRoom: '创建房间',
     raceJoinRoom: '加入房间',
     racePractice: '单人练习',

@@ -1,5 +1,5 @@
 <template>
-  <div class="vbs-page">
+  <div class="vbs-page" ref="pageRef" @pointerdown.once="enterImmersive">
     <!-- 主页：建房 / 进房 / 单人练习 -->
     <div v-if="screen === 'home'" class="vbs-panel">
       <div class="vbs-logo">🏎️</div>
@@ -17,6 +17,7 @@
         <el-button size="large" :loading="busy" @click="doJoin">{{ $t('raceJoinRoom') }}</el-button>
       </div>
       <el-button size="large" class="home-btn" @click="startPractice">{{ $t('racePractice') }}</el-button>
+      <el-button size="large" class="home-btn" @click="toggleFs">⛶ {{ $t('vbsFullscreen') }}</el-button>
       <p class="vbs-desc">{{ $t('vbsPracticeDesc') }}</p>
       <button class="panel-exit" type="button" @click="exitGame" aria-label="close">✕</button>
     </div>
@@ -57,6 +58,7 @@
           <p v-else-if="!isHost" class="vbs-desc">{{ $t('raceWaitingHost') }}</p>
         </div>
         <div class="lobby-actions">
+          <el-button size="large" @click="toggleFs">⛶ {{ $t('vbsFullscreen') }}</el-button>
           <el-button size="large" @click="copyInvite">{{ $t('raceCopyInvite') }}</el-button>
           <el-button v-if="isHost" type="primary" size="large" :loading="busy" @click="doStart">
             {{ $t('raceStart') }}
@@ -67,10 +69,11 @@
 
       <div class="game-wrap">
         <iframe ref="iframeRef" class="game-frame" src="/games/vice-bay-speed/index.html"
-                :title="$t('viceBay')" allow="autoplay" @load="onGameLoad" />
+                :title="$t('viceBay')" allow="autoplay; fullscreen" @load="onGameLoad" />
 
         <template v-if="screen === 'race'">
           <button class="hud-exit" type="button" @click="exitGame" aria-label="close">✕</button>
+          <button class="hud-fs" type="button" @click="toggleFs" aria-label="fullscreen">⛶</button>
           <div class="hud-timer">{{ fmtClock }}<span class="hud-sub">{{ Math.floor(me.distance) }}m · {{ meKmh }} km/h · ✈️ {{ meAlt }}m</span></div>
           <div v-if="showRotateHint" class="rotate-hint" @click="showRotateHint = false">横过来玩更爽</div>
           <div class="race-progress">
@@ -126,6 +129,8 @@ const players = ref([])
 const trackLength = ref(TRACK)
 const countdown = ref(0)
 const iframeRef = ref(null)
+const pageRef = ref(null)
+const isFs = ref(false)
 const results = ref([])
 const practiceMode = ref(false)
 const elapsedMs = ref(0)
@@ -254,8 +259,40 @@ function tryStartGame() {
   startRetryTimer = setInterval(attempt, 200)
 }
 
+// —— 全屏 + 横屏锁定：进全屏藏掉状态栏，锁横屏不让晃动翻成竖屏 ——
+async function enterImmersive() {
+  try {
+    const el = pageRef.value
+    if (el && !document.fullscreenElement && el.requestFullscreen) {
+      try { await el.requestFullscreen({ navigationUI: 'hide' }) } catch { await el.requestFullscreen() }
+    }
+  } catch {}
+  try { await screen.orientation.lock('landscape') } catch {}
+}
+
+function exitImmersive() {
+  try { screen.orientation.unlock() } catch {}
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {})
+}
+
+function toggleFs() {
+  if (document.fullscreenElement) { exitImmersive(); return }
+  const el = pageRef.value
+  if (!el || !el.requestFullscreen) {
+    ElMessage({ message: t('vbsFsUnsupported'), type: 'warning', plain: true })
+    return
+  }
+  enterImmersive()
+}
+
+function onFsChange() {
+  isFs.value = !!document.fullscreenElement
+  if (!isFs.value) { try { screen.orientation.unlock() } catch {} }
+}
+
 // —— 房间操作 ——
 async function doCreate() {
+  enterImmersive()
   busy.value = true
   try {
     const data = await createVrace(myName.value, TRACK)
@@ -271,6 +308,7 @@ async function doCreate() {
 // 私信 + 进来的邀请：建房 → 把邀请链接发到和好友的私信 → 进大厅等好友点链接加入
 async function doInviteFriend() {
   if (!dmFriendId.value) return
+  enterImmersive()
   busy.value = true
   try {
     const data = await createVrace(myName.value, TRACK)
@@ -289,6 +327,7 @@ async function doInviteFriend() {
 async function doJoin(code) {
   const c = (code || joinCode.value || '').trim().toUpperCase()
   if (!c) return
+  enterImmersive()
   busy.value = true
   try {
     await joinVrace(c, myName.value)
@@ -368,6 +407,7 @@ function fallbackCopy(text, done) {
 
 async function doStart() {
   if (!isHost.value) return
+  enterImmersive()
   busy.value = true
   try {
     await startVrace(roomCode.value)
@@ -400,6 +440,7 @@ function backHome() {
 
 // ✕：先离房（在房间里就退掉房间），再退出游戏回上一页；没有历史就回私信页
 async function exitGame() {
+  exitImmersive()
   if (screen.value !== 'home') await doLeave()
   if (window.history.length > 1) router.back()
   else router.push({ name: 'dm' })
@@ -418,6 +459,7 @@ async function playAgain() {
 
 // —— 练习模式：一个人跑满赛道计时 ——
 function startPractice() {
+  enterImmersive()
   practiceMode.value = true
   roomCode.value = ''
   trackLength.value = TRACK
@@ -579,11 +621,14 @@ function stopAllTimers() {
 }
 
 onMounted(() => {
+  document.addEventListener('fullscreenchange', onFsChange)
   const code = (route.query.code || '').toString().trim()
   if (code) doJoin(code)
 })
 
 onUnmounted(() => {
+  document.removeEventListener('fullscreenchange', onFsChange)
+  exitImmersive()
   stopAllTimers()
   if (roomCode.value && !practiceMode.value) {
     leaveVrace(roomCode.value).catch(() => {})
@@ -668,6 +713,18 @@ onUnmounted(() => {
   position: fixed;
   top: calc(12px + env(safe-area-inset-top, 0px));
   right: 12px;
+  width: 36px; height: 36px;
+  border: none; border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  font-size: 16px;
+  cursor: pointer;
+  z-index: 50;
+}
+.hud-fs {
+  position: fixed;
+  top: calc(12px + env(safe-area-inset-top, 0px));
+  right: 56px;
   width: 36px; height: 36px;
   border: none; border-radius: 50%;
   background: rgba(255, 255, 255, 0.14);
