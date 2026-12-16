@@ -16,8 +16,12 @@
             <template #prefix>
               <Icon icon="ic:round-search" width="18" height="18" />
             </template>
-            <!-- 本站后缀写死、一直显示：加好友只能搜本站邮箱 -->
-            <template #append>@qixuan.ccwu.cc</template>
+            <!-- 后缀可选：本站多个域名都能搜，默认第一个 -->
+            <template #append>
+              <el-select v-model="searchSuffix" class="suffix-select">
+                <el-option v-for="d in domainList" :key="d" :label="d" :value="d" />
+              </el-select>
+            </template>
           </el-input>
           <el-button type="primary" :loading="searching" @click="handleSearch">{{ t('search') }}</el-button>
         </div>
@@ -78,6 +82,7 @@ import { Icon } from '@iconify/vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { searchUser, sendFriendRequest, respondFriendRequest, setFriendRemark } from '@/request/dm.js'
 import { useDmStore, displayNameOf } from '@/store/dm.js'
+import { useSettingStore } from "@/store/setting.js";
 
 const { t } = useI18n()
 const router = useRouter()
@@ -99,23 +104,26 @@ const addFriendLabel = computed(() => {
   return t('dmAddFriend')
 })
 
-// 本站域名写死：加好友只能搜本站邮箱，不能按用户名（昵称/显示名）搜
-const SITE_DOMAIN = 'qixuan.ccwu.cc'
+// 本站域名列表（多域名）：加好友只能搜本站邮箱，后缀可选
+const settingStore = useSettingStore()
+const domainList = computed(() => settingStore.domainList?.length ? settingStore.domainList : ['@qixuan.ccwu.cc'])
+const searchSuffix = ref('@qixuan.ccwu.cc')
 
 function avatarText(user) {
   return (user.name || user.email || '?').charAt(0).toUpperCase()
 }
 
-// 只收 @ 前面的用户名部分，一定补上写死的本站后缀；
+// 只收 @ 前面的用户名部分，补上所选后缀；输完整邮箱时后缀须是本站域名；
 // 输了外站完整邮箱时返回 null，由调用方提示“只能搜索本站邮箱”
 function normalizeEmail(input) {
   const keyword = input.trim()
   if (!keyword) return ''
-  if (!keyword.includes('@')) return keyword + '@' + SITE_DOMAIN
+  if (!keyword.includes('@')) return keyword + searchSuffix.value
   const [local, domain] = keyword.split('@')
-  if ((domain || '').trim().toLowerCase() !== SITE_DOMAIN) return null
+  const suffix = '@' + (domain || '').trim().toLowerCase()
+  if (!domainList.value.includes(suffix)) return null
   const name = (local || '').trim()
-  return name ? name + '@' + SITE_DOMAIN : ''
+  return name ? name + suffix : ''
 }
 
 async function handleSearch() {
@@ -366,4 +374,5 @@ onMounted(() => {
   color: var(--el-text-color-secondary);
   font-size: 14px;
 }
+.suffix-select { width: 168px; }
 </style>

@@ -10,7 +10,7 @@ const zh = {
     myProfile: '我的',
     startDm: '发起私信',
     dmNoRequests: '暂无好友申请',
-    dmOnlySiteEmail: '只能搜索本站邮箱（@qixuan.ccwu.cc）',
+    dmOnlySiteEmail: '只能搜索本站邮箱',
     dmAddFriend: '添加好友',
     dmRequestSent: '已发送请求',
     dmAccept: '接受',

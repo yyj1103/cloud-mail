@@ -10,7 +10,7 @@ const en = {
     myProfile: 'Me',
     startDm: 'New message',
     dmNoRequests: 'No friend requests',
-    dmOnlySiteEmail: 'Only site mailboxes (@qixuan.ccwu.cc) can be searched',
+    dmOnlySiteEmail: 'Only site mailboxes can be searched',
     dmAddFriend: 'Add friend',
     dmRequestSent: 'Request sent',
     dmAccept: 'Accept',
