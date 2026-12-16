@@ -807,6 +807,8 @@ function close() {
   display: flex;
   align-items: center;
   justify-content: center;
+  /* 写信层盖过底部导航和 + 按钮（z-index 300），否则手机上发送键被遮 */
+  z-index: 400;
 
   .write-box {
     background: var(--el-bg-color);
