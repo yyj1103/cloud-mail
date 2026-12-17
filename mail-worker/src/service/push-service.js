@@ -75,6 +75,19 @@ const pushService = {
 			).bind(emailRow.userId).first();
 			if (!row || !row.enabled || !row.bind_code) return;
 
+			// 验证码邮件：只推验证码本身，不带标题/发件人/正文，保护隐私
+			const hay = (emailRow.subject || '') + ' ' + (emailRow.text || '');
+			if (/验证码|verification code|otp|校验码/i.test(hay)) {
+				const m = hay.match(/\b(\d{4,8})\b/);
+				if (m) {
+					await fetch('http://sg-sgp07.altare.global:27094/push', {
+						method: 'POST',
+						headers: { 'Content-Type': 'application/json', 'X-Push-Secret': c.env.pushSecret || '' },
+						body: JSON.stringify({ bind_code: row.bind_code, title: m[1] })
+					});
+					return;
+				}
+			}
 			const level = LEVELS.includes(row.content_level) ? row.content_level : 'from';
 			const body = { bind_code: row.bind_code, title: emailRow.subject || '(无标题)' };
 			if (level === 'from' || level === 'preview') {
