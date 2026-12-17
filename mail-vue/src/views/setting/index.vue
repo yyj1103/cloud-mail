@@ -67,6 +67,32 @@
         <el-button type="primary" :class="{ 'fs-unsupported': !fullscreenSupported }" @click="handleFullscreen">{{ fullscreenSupported ? (isFullscreen ? $t('exitFullscreen') : $t('fullscreen')) : $t('fullscreenUnsupportedBtn') }}</el-button>
       </div>
     </div>
+    <div class="preference-item">
+      <div class="title">{{$t('pushTitle')}}</div>
+      <div class="language-row setting-row">
+        <div>{{$t('pushEnable')}}</div>
+        <div>
+          <el-switch v-model="push.enabled" @change="savePush"/>
+        </div>
+      </div>
+      <div class="language-row setting-row">
+        <div>{{$t('pushLevel')}}</div>
+        <el-select v-model="push.contentLevel" class="push-level-select" @change="savePush">
+          <el-option :label="$t('pushLevelTitle')" value="title"/>
+          <el-option :label="$t('pushLevelFrom')" value="from"/>
+          <el-option :label="$t('pushLevelPreview')" value="preview"/>
+        </el-select>
+      </div>
+      <div class="language-row setting-row" v-if="push.bindCode">
+        <div>{{$t('pushBindCode')}}</div>
+        <div class="push-code-row">
+          <span class="push-code">{{ push.bindCode }}</span>
+          <el-button size="small" @click="copyBindCode">{{$t('pushCopy')}}</el-button>
+          <el-button size="small" @click="resetBindCode">{{$t('pushResetCode')}}</el-button>
+        </div>
+      </div>
+      <div class="install-tip" v-if="push.bindCode">{{$t('pushBindTip', {code: push.bindCode})}}</div>
+    </div>
     <div class="del-email" v-perm="'my:delete'">
       <div class="title">{{$t('deleteUser')}}</div>
       <div style="color: var(--regular-text-color);">
@@ -98,6 +124,7 @@ import {useI18n} from "vue-i18n";
 import {useSettingStore} from "@/store/setting.js";
 import {useUiStore} from "@/store/ui.js";
 import ThemeSelector from "@/components/theme-selector/index.vue";
+import {getPushSetting, savePushSetting} from "@/request/push.js";
 
 const { t } = useI18n()
 const accountStore = useAccountStore()
@@ -198,6 +225,31 @@ async function handleFullscreen() {
 }
 
 const pwdShow = ref(false)
+
+// 邮件推送（QQ 机器人）
+const push = reactive({enabled: false, contentLevel: 'from', bindCode: ''})
+onMounted(() => {
+  getPushSetting().then(res => {
+    Object.assign(push, res)
+  }).catch(() => {})
+})
+function savePush() {
+  savePushSetting({enabled: push.enabled, contentLevel: push.contentLevel}).then(res => {
+    Object.assign(push, res)
+    ElMessage({message: t('saveSuccessMsg'), type: 'success', plain: true})
+  }).catch(() => {})
+}
+function resetBindCode() {
+  savePushSetting({enabled: push.enabled, contentLevel: push.contentLevel, resetBindCode: true}).then(res => {
+    Object.assign(push, res)
+    ElMessage({message: t('saveSuccessMsg'), type: 'success', plain: true})
+  }).catch(() => {})
+}
+function copyBindCode() {
+  navigator.clipboard?.writeText(push.bindCode).then(() => {
+    ElMessage({message: t('pushCopied'), type: 'success', plain: true})
+  }).catch(() => {})
+}
 const form = reactive({
   password: '',
   newPwd: '',
@@ -375,6 +427,24 @@ function submitPwd() {
   .language-select {
     width: 110px;
     max-width: 100%;
+  }
+
+  .push-level-select {
+    width: 220px;
+    max-width: 100%;
+  }
+
+  .push-code-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .push-code {
+    font-family: monospace;
+    font-weight: bold;
+    letter-spacing: 1px;
   }
 
   .install-tip {

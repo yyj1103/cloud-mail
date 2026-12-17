@@ -24,4 +24,5 @@ import '../api/dm-api'
 import '../api/race-api'
 import '../api/dance-api'
 import '../api/vrace-api'
+import '../api/push-api'
 export default app;
