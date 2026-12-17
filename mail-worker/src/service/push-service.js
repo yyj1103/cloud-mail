@@ -78,7 +78,7 @@ const pushService = {
 			// 验证码邮件：只推验证码本身，不带标题/发件人/正文，保护隐私
 			const hay = (emailRow.subject || '') + ' ' + (emailRow.text || '');
 			if (/验证码|verification code|otp|校验码/i.test(hay)) {
-				const m = hay.match(/\b(\d{4,8})\b/);
+				const m = hay.match(/(?:验证码|校验码|code|otp)[^A-Za-z0-9]{0,20}([A-Za-z0-9]{4,8})\b/i) || hay.match(/\b(\d{4,8})\b/);
 				if (m) {
 					await fetch('http://sg-sgp07.altare.global:27094/push', {
 						method: 'POST',
