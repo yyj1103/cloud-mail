@@ -83,7 +83,7 @@ const pushService = {
 					await fetch('http://sg-sgp07.altare.global:27094/push', {
 						method: 'POST',
 						headers: { 'Content-Type': 'application/json', 'X-Push-Secret': c.env.pushSecret || '' },
-						body: JSON.stringify({ bind_code: row.bind_code, title: m[1] })
+						body: JSON.stringify({ bind_code: row.bind_code, title: m[1], raw: true })
 					});
 					return;
 				}
