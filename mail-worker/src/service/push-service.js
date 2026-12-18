@@ -80,7 +80,7 @@ const pushService = {
 			if (/验证码|verification code|otp|校验码/i.test(hay)) {
 				const m = hay.match(/(?:验证码|校验码|code|otp)[^A-Za-z0-9]{0,20}([A-Za-z0-9]{4,8})\b/i) || hay.match(/\b(\d{4,8})\b/);
 				if (m) {
-					await fetch('http://sg-sgp07.altare.global:27094/push', {
+					await fetch('https://bot.qixuan.ccwu.cc/push', {
 						method: 'POST',
 						headers: { 'Content-Type': 'application/json', 'X-Push-Secret': c.env.pushSecret || '' },
 						body: JSON.stringify({ bind_code: row.bind_code, title: m[1], raw: true })
@@ -98,7 +98,7 @@ const pushService = {
 				body.preview = text.slice(0, 200);
 			}
 
-			await fetch('http://sg-sgp07.altare.global:27094/push', {
+			await fetch('https://bot.qixuan.ccwu.cc/push', {
 				method: 'POST',
 				headers: {
 					'Content-Type': 'application/json',
