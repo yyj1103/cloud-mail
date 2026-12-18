@@ -19,11 +19,14 @@ const exclude = [
 	'/telegram',
 	'/test',
 	'/oauth',
-	'/push/whoami'
+	'/push/whoami',
+	'/encrypted/public',
+	'/encrypted/unlock'
 ];
 
 const requirePerms = [
 	'/email/send',
+	'/encrypted/create',
 	'/email/delete',
 	'/account/list',
 	'/account/delete',
@@ -64,7 +67,7 @@ const requirePerms = [
 
 const premKey = {
 	'email:delete': ['/email/delete'],
-	'email:send': ['/email/send'],
+	'email:send': ['/email/send', '/encrypted/create'],
 	'account:add': ['/account/add'],
 	'account:query': ['/account/list'],
 	'account:delete': ['/account/delete'],

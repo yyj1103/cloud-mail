@@ -105,6 +105,23 @@
         </div>
         <el-input v-model="form.subject" :placeholder="t('subject')" size="large"  @focus="hideEmptyCcBcc" style="padding-bottom: 4px" />
         <tinyEditor :def-value="defValue" ref="editor" @change="change" @focus="focusChange" />
+        <div class="enc-box">
+          <div class="enc-row">
+            <el-switch v-model="enc.enabled" />
+            <span class="enc-label">加密发送</span>
+            <span class="enc-hint">对方点链接输密码才能看</span>
+          </div>
+          <div v-if="enc.enabled" class="enc-fields">
+            <el-input v-model="enc.password" type="password" show-password placeholder="设置密码（必填）" size="large" />
+            <el-input v-model="enc.password2" type="password" show-password placeholder="再输一次密码" size="large" />
+            <el-select v-model="enc.expiryDays" size="large" class="enc-expiry">
+              <el-option label="1 天后过期" :value="1" />
+              <el-option label="7 天后过期" :value="7" />
+              <el-option label="28 天后过期" :value="28" />
+            </el-select>
+            <div class="enc-note">密码请用其他方式告诉对方，不要写在邮件里。密码忘了，内容就找不回。加密发送不支持抄送、密送和附件。</div>
+          </div>
+        </div>
         <div class="button-item">
           <div class="att-add" @click="chooseFile">
             <Icon icon="iconamoon:attachment-fill" width="24" height="24"/>
@@ -168,6 +185,7 @@ import {h, nextTick, onMounted, onUnmounted, reactive, ref, toRaw, computed} fro
 import {Icon} from "@iconify/vue";
 import {useUserStore} from "@/store/user.js";
 import {emailSend} from "@/request/email.js";
+import {createEncryptedMail, encryptMailPayload} from "@/request/encrypted.js";
 import {isEmail} from "@/utils/verify-utils.js";
 import {useAccountStore} from "@/store/account.js";
 import {useEmailStore} from "@/store/email.js";
@@ -208,6 +226,7 @@ const defValue = ref('')
 const contactsTabRef = ref({})
 const showContacts = ref(false)
 const contactTarget = ref('receive')
+const enc = reactive({enabled: false, password: '', password2: '', expiryDays: 28})
 const showCc = ref(false)
 const showBcc = ref(false)
 const ccInputRef = ref()
@@ -478,6 +497,11 @@ async function sendEmail() {
     return
   }
 
+  if (enc.enabled) {
+    await sendEncrypted()
+    return
+  }
+
   if (sending) {
     ElMessage({
       message: t('sendingErrorMsg'),
@@ -559,6 +583,51 @@ async function sendEmail() {
   })
 }
 
+async function sendEncrypted() {
+  const fail = (message) => ElMessage({message, type: 'error', plain: true})
+  if (!enc.password) return fail('请先设置加密密码')
+  if (enc.password.length < 4) return fail('密码至少 4 位')
+  if (enc.password !== enc.password2) return fail('两次输入的密码不一样')
+  if (form.ccEmail.length || form.bccEmail.length) return fail('加密发送不支持抄送和密送，请先去掉')
+  if (form.attachments.length) return fail('加密发送不支持附件，请先去掉附件')
+  if (sending) return fail(t('sendingErrorMsg'))
+
+  sending = true
+  try {
+    const payload = await encryptMailPayload(enc.password, form.subject, form.content)
+    await createEncryptedMail({
+      accountId: form.accountId,
+      name: form.name,
+      receiveEmail: [...form.receiveEmail],
+      expiryDays: enc.expiryDays,
+      ...payload
+    })
+    ElNotification({
+      title: '加密邮件已发送',
+      type: 'success',
+      message: '记得把密码用其他方式告诉对方',
+      position: 'bottom-right'
+    })
+    userStore.refreshUserInfo()
+    addRecipientRecord()
+    show.value = false
+    resetForm()
+  } catch (e) {
+    ElNotification({
+      title: t('sendFailMsg'),
+      type: e.code === 403 ? 'warning' : 'error',
+      message: h('span', {style: 'color: teal'}, e.message),
+      position: 'bottom-right'
+    })
+    if (e.code === 401) {
+      localStorage.removeItem('token')
+      router.replace('/login')
+    }
+  } finally {
+    sending = false
+  }
+}
+
 function addRecipientRecord() {
   const seen = new Set()
   const addresses = []
@@ -590,6 +659,10 @@ function resetForm() {
   form.sendType = ''
   form.emailId = 0
   form.draftId = null
+  enc.enabled = false
+  enc.password = ''
+  enc.password2 = ''
+  enc.expiryDays = 28
   backReply.content = ''
   backReply.subject = ''
   backReply.receiveEmail = []
@@ -796,6 +869,42 @@ function close() {
 .write-select .el-select-dropdown {
   min-width: 0 !important;
 }
+
+  .enc-box {
+    padding: 8px 2px 2px;
+  }
+  .enc-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .enc-label {
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .enc-hint {
+    font-size: 12px;
+    color: #999896;
+  }
+  .enc-fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .enc-fields .el-input {
+    flex: 1 1 160px;
+  }
+  .enc-expiry {
+    flex: 1 1 140px;
+  }
+  .enc-note {
+    flex-basis: 100%;
+    font-size: 12px;
+    color: #999896;
+    line-height: 1.6;
+  }
 </style>
 <style scoped lang="scss">
 .send {

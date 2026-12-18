@@ -25,4 +25,5 @@ import '../api/race-api'
 import '../api/dance-api'
 import '../api/vrace-api'
 import '../api/push-api'
+import '../api/encrypted-api'
 export default app;

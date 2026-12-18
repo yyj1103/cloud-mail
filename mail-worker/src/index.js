@@ -26,7 +26,13 @@ export default {
 
 		const url = new URL(req.url)
 		if (!env.db || !env.kv) {
-			if (url.pathname.startsWith('/api/')) {
+			if (url.pathname.startsWith('/unlock/')) {
+			url.pathname = '/encrypted/unlock/' + url.pathname.slice('/unlock/'.length)
+			req = new Request(url.toString(), req)
+			return app.fetch(req, env, ctx);
+		}
+
+		if (url.pathname.startsWith('/api/')) {
 				return new Response(JSON.stringify({ code: 503, message: '网站正在维护中' }), { status: 503, headers: { 'content-type': 'application/json;charset=utf-8' } });
 			}
 			return new Response(MAINTENANCE_HTML, { status: 503, headers: { 'content-type': 'text/html;charset=utf-8' } });
