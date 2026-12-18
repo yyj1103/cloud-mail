@@ -494,17 +494,20 @@ const emailService = {
 		const domain = emailUtils.getDomain(accountRow.email);
 		const resendToken = resendTokens[domain];
 		const brevoApiKey = c.env.brevoApiKey;
+		const mailjetApiKey = c.env.mailjetApiKey;
+		const mailjetSecretKey = c.env.mailjetSecretKey;
 		const useCloudflareEmail = !!c.env.email;
 
 		//如果接收方存在站外邮箱，又没有发信服务
-		if (!useCloudflareEmail && !resendToken && !brevoApiKey && !allInternal) {
+		if (!useCloudflareEmail && !resendToken && !brevoApiKey && !(mailjetApiKey && mailjetSecretKey) && !allInternal) {
 			throw new BizError(t('noSendProvider'));
 		}
-		//每日发信上限 300 封（Brevo 免费版额度），站内邮件不计
+		//每日发信上限：Brevo 300 + Mailjet 备用 200，站内邮件不计
 		if (!allInternal) {
 			const dateStr = dayjs().format('YYYY-MM-DD');
 			const daySendTotal = Number(await c.env.kv.get(kvConst.SEND_DAY_COUNT + dateStr) || 0);
-			if (daySendTotal + quotaCount > 300) {
+			const dayLimit = (mailjetApiKey && mailjetSecretKey) ? 500 : 300;
+			if (daySendTotal + quotaCount > dayLimit) {
 				throw new BizError(t('daySendLimit'), 403);
 			}
 		}
@@ -559,7 +562,7 @@ const emailService = {
 
 		// sendParams 用于渠道请求，saveParams 保留保存记录所需的账号、权限和附件数据。
 		const context = {
-			separate, allInternal, useCloudflareEmail, resendToken, brevoApiKey, sendParams,
+			separate, allInternal, useCloudflareEmail, resendToken, brevoApiKey, mailjetApiKey, mailjetSecretKey, sendParams,
 			saveParams: {
 				accountId, userId, name, subject, text, html,
 				sendEmail: accountRow.email,
@@ -686,7 +689,7 @@ const emailService = {
 	},
 
 		// Brevo 分开发送逐人调用单封接口，普通发送一次提交所有收件人。
-	async *sendBrevo(c, { separate, brevoApiKey, sendParams, saveParams }) {
+	async *sendBrevo(c, { separate, brevoApiKey, mailjetApiKey, mailjetSecretKey, sendParams, saveParams }) {
 		const recipientGroups = separate
 			? sendParams.receiveEmail.map(address => [address])
 			: [sendParams.receiveEmail];
@@ -694,10 +697,20 @@ const emailService = {
 			let result;
 			try {
 				result = await this.sendByBrevo(brevoApiKey, { ...sendParams, receiveEmail });
-			} catch (error) {
-				if (!separate) throw error;
-				yield { error: { message: error.message } };
-				return;
+			} catch (brevoError) {
+				// Brevo 失败/额度满时自动切 Mailjet 备用
+				if (!(mailjetApiKey && mailjetSecretKey)) {
+					if (!separate) throw brevoError;
+					yield { error: { message: brevoError.message } };
+					return;
+				}
+				try {
+					result = await this.sendByMailjet(mailjetApiKey, mailjetSecretKey, { ...sendParams, receiveEmail });
+				} catch (error) {
+					if (!separate) throw error;
+					yield { error: { message: error.message } };
+					return;
+				}
 			}
 			const emailResult = await this.saveSentEmail(c, {
 				...saveParams, receiveEmail, providerId: result.messageId
@@ -757,6 +770,43 @@ const emailService = {
 		}
 
 		return { messageId: result.messageId };
+	},
+
+	async sendByMailjet(apiKey, secretKey, params) {
+		const message = {
+			From: { Email: params.accountEmail, Name: params.name },
+			To: params.receiveEmail.map(address => ({ Email: address })),
+			Subject: params.subject
+		};
+		if (params.text) message.TextPart = params.text;
+		if (params.html) message.HTMLPart = params.html;
+		if (params.ccEmail.length > 0) message.Cc = params.ccEmail.map(address => ({ Email: address }));
+		if (params.bccEmail.length > 0) message.Bcc = params.bccEmail.map(address => ({ Email: address }));
+		const attachments = await this.toBrevoAttachments(params.attachments);
+		if (attachments.length > 0) {
+			message.Attachments = attachments.map(item => ({
+				ContentType: 'application/octet-stream',
+				Filename: item.name,
+				Base64Content: item.content
+			}));
+		}
+		if (params.sendType === 'reply' && params.messageId) {
+			message.Headers = { 'In-Reply-To': params.messageId, References: params.messageId };
+		}
+		const response = await fetch('https://api.mailjet.com/v3.1/send', {
+			method: 'POST',
+			headers: {
+				'content-type': 'application/json',
+				Authorization: 'Basic ' + btoa(`${apiKey}:${secretKey}`)
+			},
+			body: JSON.stringify({ Messages: [message] })
+		});
+		const result = await response.json().catch(() => ({}));
+		const first = result.Messages?.[0];
+		if (!response.ok || first?.Status !== 'success') {
+			throw new Error(first?.Errors?.[0]?.ErrorMessage || `Mailjet send failed: ${response.status}`);
+		}
+		return { messageId: String(first.To?.[0]?.MessageID || '') };
 	},
 
 	async toBrevoAttachments(attachments = []) {
