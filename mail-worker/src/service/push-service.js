@@ -76,17 +76,25 @@ const pushService = {
 			if (!row || !row.enabled || !row.bind_code) return;
 
 			// 验证码邮件：只推验证码本身，不带标题/发件人/正文，保护隐私
-			const hay = (emailRow.subject || '') + ' ' + (emailRow.text || '');
-			if (/验证码|verification code|otp|校验码/i.test(hay)) {
-				const m = hay.match(/(?:验证码|校验码|code|otp)[^A-Za-z0-9]{0,20}([A-Za-z0-9]{4,8})\b/i) || hay.match(/\b(\d{4,8})\b/);
-				if (m) {
-					await fetch('https://bot.qixuan.ccwu.cc/push', {
-						method: 'POST',
-						headers: { 'Content-Type': 'application/json', 'X-Push-Secret': c.env.pushSecret || '' },
-						body: JSON.stringify({ bind_code: row.bind_code, title: m[1], raw: true })
-					});
-					return;
-				}
+			// 正文可能只有 HTML 没有纯文本（emailRow.text 为空），把 HTML 去标签后一起找
+			const htmlText = (emailRow.content || '')
+				.replace(/<style[\s\S]*?<\/style>/gi, ' ')
+				.replace(/<script[\s\S]*?<\/script>/gi, ' ')
+				.replace(/<[^>]+>/g, ' ')
+				.replace(/&nbsp;/gi, ' ')
+				.replace(/\s+/g, ' ');
+			const hay = (emailRow.subject || '') + ' ' + (emailRow.text || '') + ' ' + htmlText;
+			if (/验证码|校验码|动态码|verification|otp|one[- ]?time (?:code|password)|security code/i.test(hay)) {
+				const m = hay.match(/(?:验证码|校验码|动态码|verification code|security code|one[- ]?time (?:code|password)|otp|code)[^A-Za-z0-9]{0,30}([A-Za-z0-9]{4,8})\b/i)
+					|| hay.match(/\b(\d{6})\b/)
+					|| hay.match(/\b(\d{4,8})\b/);
+				await fetch('https://bot.qixuan.ccwu.cc/push', {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json', 'X-Push-Secret': c.env.pushSecret || '' },
+					// 提取不到码也不推标题/发件人，只提醒去邮箱看
+					body: JSON.stringify({ bind_code: row.bind_code, title: m ? m[1] : '收到验证码邮件，请打开邮箱查看', raw: true })
+				});
+				return;
 			}
 			const level = LEVELS.includes(row.content_level) ? row.content_level : 'from';
 			const body = { bind_code: row.bind_code, title: emailRow.subject || '(无标题)' };
