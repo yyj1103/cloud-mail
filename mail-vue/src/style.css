@@ -222,7 +222,7 @@ html[data-theme-to="light"]::view-transition-old(root) {
 /* ===== 七玄Mail 仙侠主题（2026-12-22）：邮箱内部背景 = www 仙侠巨月云海 =====
    背景图数据只存一份在 index.html 的 --xianxia-bg，加载页与邮箱内部共用。
    浅色/深色模式统一成深蓝紫玻璃拟态，文字浅色；邮件正文保留白卡可读。 */
-html:root, html.dark {
+html[data-theme="xianxia"]:root, html[data-theme="xianxia"].dark {
     --el-color-primary: #6d6bff !important;
     --el-color-primary-dark-2: #5a58e6 !important;
     --el-color-primary-light-3: #8f8dff !important;
@@ -277,13 +277,13 @@ html:root, html.dark {
     --message-block-color: rgba(0, 0, 0, 0);
 }
 
-body {
+html[data-theme="xianxia"] body {
     background: #0a0c2c;
     color: var(--el-text-color-primary);
 }
 
 /* 仙侠背景全屏固定层：巨月云海 + 深蓝紫遮罩，保证玻璃面板上文字可读 */
-body::before {
+html[data-theme="xianxia"] body::before {
     content: "";
     position: fixed;
     inset: 0;
@@ -294,23 +294,23 @@ body::before {
         var(--xianxia-bg) center / cover no-repeat;
 }
 
-#app {
+html[data-theme="xianxia"] #app {
     position: relative;
     z-index: 1;
 }
 
 /* 主布局透出背景：容器透明，侧栏/顶栏/底部导航玻璃模糊 */
-.main-container, .fullscreen-view {
+html[data-theme="xianxia"] .main-container, html[data-theme="xianxia"] .fullscreen-view {
     background: transparent !important;
 }
-.el-aside, .el-header {
+html[data-theme="xianxia"] .el-aside, html[data-theme="xianxia"] .el-header {
     backdrop-filter: blur(14px) saturate(1.3);
     -webkit-backdrop-filter: blur(14px) saturate(1.3);
 }
-.el-header {
+html[data-theme="xianxia"] .el-header {
     background: rgba(16, 18, 52, 0.55) !important;
 }
-.site-footer {
+html[data-theme="xianxia"] .site-footer {
     background: rgba(14, 16, 48, 0.55) !important;
     color: #c6cfff !important;
     backdrop-filter: blur(10px);
@@ -318,15 +318,15 @@ body::before {
 }
 
 /* Element Plus 浮层/卡片/表格玻璃化 */
-.el-card, .el-dialog, .el-drawer, .el-popover.el-popper, .el-dropdown__popper.el-popper,
-.el-select__popper.el-popper, .el-picker__popper.el-popper, .el-message-box {
+html[data-theme="xianxia"] .el-card, html[data-theme="xianxia"] .el-dialog, html[data-theme="xianxia"] .el-drawer, html[data-theme="xianxia"] .el-popover.el-popper, html[data-theme="xianxia"] .el-dropdown__popper.el-popper,
+html[data-theme="xianxia"] .el-select__popper.el-popper, html[data-theme="xianxia"] .el-picker__popper.el-popper, html[data-theme="xianxia"] .el-message-box {
     background: rgba(22, 24, 64, 0.92) !important;
     border: 1px solid rgba(160, 170, 255, 0.25);
     backdrop-filter: blur(16px) saturate(1.3);
     -webkit-backdrop-filter: blur(16px) saturate(1.3);
     color: var(--el-text-color-primary);
 }
-.el-table {
+html[data-theme="xianxia"] .el-table {
     --el-table-bg-color: transparent !important;
     --el-table-tr-bg-color: transparent !important;
     --el-table-header-bg-color: rgba(120, 130, 255, 0.14) !important;
@@ -336,11 +336,11 @@ body::before {
     --el-table-header-text-color: var(--el-text-color-primary) !important;
     background: transparent !important;
 }
-.el-input__wrapper, .el-textarea__inner, .el-select__wrapper {
+html[data-theme="xianxia"] .el-input__wrapper, html[data-theme="xianxia"] .el-textarea__inner, html[data-theme="xianxia"] .el-select__wrapper {
     background: rgba(20, 22, 60, 0.55) !important;
     box-shadow: 0 0 0 1px rgba(160, 170, 255, 0.28) inset !important;
 }
-.el-button:not(.el-button--primary):not(.el-button--success):not(.el-button--warning):not(.el-button--danger):not(.el-button--info) {
+html[data-theme="xianxia"] .el-button:not(.el-button--primary):not(.el-button--success):not(.el-button--warning):not(.el-button--danger):not(.el-button--info) {
     --el-button-bg-color: rgba(120, 130, 255, 0.14);
     --el-button-border-color: rgba(160, 170, 255, 0.32);
     --el-button-text-color: #e6eaff;
@@ -348,7 +348,7 @@ body::before {
     --el-button-hover-border-color: rgba(170, 180, 255, 0.5);
     --el-button-hover-text-color: #ffffff;
 }
-.el-button--primary {
+html[data-theme="xianxia"] .el-button--primary {
     --el-button-bg-color: #6d6bff;
     --el-button-border-color: #6d6bff;
     --el-button-hover-bg-color: #7f7dff;
@@ -356,51 +356,51 @@ body::before {
     --el-button-active-bg-color: #5a58e6;
     --el-button-active-border-color: #5a58e6;
 }
-.el-menu {
+html[data-theme="xianxia"] .el-menu {
     --el-menu-bg-color: transparent !important;
     --el-menu-text-color: #d6dbff !important;
     --el-menu-hover-bg-color: rgba(124, 123, 255, 0.18) !important;
     --el-menu-active-color: #ffffff !important;
     background: transparent !important;
 }
-.el-tabs {
+html[data-theme="xianxia"] .el-tabs {
     --el-tabs-header-height: 40px;
 }
-.el-switch {
+html[data-theme="xianxia"] .el-switch {
     --el-switch-off-color: rgba(140, 150, 255, 0.35);
 }
-.el-tag {
+html[data-theme="xianxia"] .el-tag {
     --el-tag-bg-color: rgba(124, 123, 255, 0.22);
     --el-tag-border-color: rgba(160, 170, 255, 0.35);
     --el-tag-text-color: #dfe4ff;
 }
-.el-pagination {
+html[data-theme="xianxia"] .el-pagination {
     --el-pagination-bg-color: transparent !important;
     --el-pagination-button-bg-color: rgba(120, 130, 255, 0.14) !important;
     --el-pagination-text-color: #d6dbff !important;
     --el-pagination-button-color: #d6dbff !important;
     --el-pagination-button-disabled-bg-color: rgba(120, 130, 255, 0.06) !important;
 }
-.el-loading-mask {
+html[data-theme="xianxia"] .el-loading-mask {
     background-color: rgba(10, 12, 44, 0.55) !important;
 }
-.el-empty__description p { color: #aab3e8 !important; }
-.el-divider { border-color: rgba(160, 170, 255, 0.2) !important; }
-.el-divider__text { background: transparent !important; color: #aab3e8 !important; }
+html[data-theme="xianxia"] .el-empty__description p { color: #aab3e8 !important; }
+html[data-theme="xianxia"] .el-divider { border-color: rgba(160, 170, 255, 0.2) !important; }
+html[data-theme="xianxia"] .el-divider__text { background: transparent !important; color: #aab3e8 !important; }
 
 /* 邮件正文保留白卡，长文可读；纯文本正文同样白底深字 */
-.email-text {
+html[data-theme="xianxia"] .email-text {
     background: rgba(255, 255, 255, 0.94) !important;
     color: #1a1d33 !important;
     border-radius: 10px;
     padding: 16px !important;
 }
-.shadow-html {
+html[data-theme="xianxia"] .shadow-html {
     background: rgba(255, 255, 255, 0.94);
     border-radius: 10px;
     overflow: hidden;
 }
 
 /* 写信编辑器（TinyMCE）正文区白底 */
-.tox .tox-edit-area__iframe { background: #ffffff !important; }
-.tox:not(.tox-tinymce-inline) .tox-editor-header { background: rgba(22, 24, 64, 0.92) !important; }
+html[data-theme="xianxia"] .tox .tox-edit-area__iframe { background: #ffffff !important; }
+html[data-theme="xianxia"] .tox:not(.tox-tinymce-inline) .tox-editor-header { background: rgba(22, 24, 64, 0.92) !important; }

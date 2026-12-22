@@ -4,7 +4,7 @@
       v-for="option in themeOptions"
       :key="option.label"
       class="theme-card"
-      :class="{ 'is-selected': uiStore.dark === option.dark }"
+      :class="{ 'is-selected': isSelected(option) }"
     >
       <span class="theme-preview" :class="{ 'preview-dark': option.dark }" aria-hidden="true">
         <span class="preview-sidebar"><i/><i/><i/></span>
@@ -15,9 +15,9 @@
         <input
           type="radio"
           :name="groupName"
-          :value="option.dark"
-          :checked="uiStore.dark === option.dark"
-          @change="selectTheme(option.dark, $event)"
+          :value="option.label"
+          :checked="isSelected(option)"
+          @change="selectTheme(option, $event)"
         >
       </span>
     </label>
@@ -32,31 +32,41 @@ import {useUiStore} from '@/store/ui.js'
 const {t} = useI18n()
 const uiStore = useUiStore()
 const groupName = useId()
+// 仙侠主题（默认）/ 原始主题（原浅色、深色完整保留）
 const themeOptions = [
-  {label: 'lightTheme', dark: false},
-  {label: 'darkTheme', dark: true},
+  {label: 'xianxiaTheme', xianxia: true, dark: true},
+  {label: 'originalLightTheme', xianxia: false, dark: false},
+  {label: 'originalDarkTheme', xianxia: false, dark: true},
 ]
 
-function selectTheme(dark, event) {
+function isSelected(option) {
+  if (option.xianxia) return uiStore.xianxia !== false
+  return uiStore.xianxia === false && uiStore.dark === option.dark
+}
+
+function selectTheme(option, event) {
   const bounds = event.currentTarget.closest('.theme-card')?.getBoundingClientRect()
-  changeDark(dark, {
+  changeDark(option, {
     x: bounds ? bounds.left + bounds.width / 2 : window.innerWidth / 2,
     y: bounds ? bounds.top + bounds.height / 2 : window.innerHeight / 2,
   })
 }
 
-function changeDark(nextIsDark, origin) {
-  if (nextIsDark === uiStore.dark) return
+function changeDark(option, origin) {
+  if (isSelected(option)) return
+  const nextIsDark = option.dark
 
   const root = document.documentElement
   const applyTheme = () => {
     root.classList.toggle('dark', nextIsDark)
+    root.dataset.theme = option.xianxia ? 'xianxia' : 'original'
     const isMobile = !window.matchMedia("(pointer: fine) and (hover: hover)").matches
     document.getElementById('theme-color-meta')?.setAttribute(
       'content',
-      nextIsDark ? (isMobile ? '#141414' : '#000000') : (isMobile ? '#191A23' : '#F1F1F1')
+      option.xianxia ? '#141438' : (nextIsDark ? (isMobile ? '#141414' : '#000000') : (isMobile ? '#191A23' : '#F1F1F1'))
     )
     uiStore.dark = nextIsDark
+    uiStore.xianxia = option.xianxia
   }
 
   if (!document.startViewTransition) {
@@ -80,10 +90,10 @@ function changeDark(nextIsDark, origin) {
 <style scoped lang="scss">
 .theme-options {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 180px));
+  grid-template-columns: repeat(3, minmax(0, 180px));
   gap: 16px;
   width: 100%;
-  max-width: 376px;
+  max-width: 560px;
 }
 
 .theme-card {
@@ -146,6 +156,14 @@ function changeDark(nextIsDark, origin) {
     i:first-child {
       width: 55%;
     }
+  }
+
+  &.preview-xianxia {
+    background: linear-gradient(160deg, #1b1e52, #3b2a72 55%, #141438);
+    border-color: #5555aa;
+
+    i { background: rgba(190, 200, 255, 0.55); }
+    .preview-sidebar { background: rgba(20, 22, 64, 0.65); i:first-child { background: #8f8dff; } }
   }
 
   &.preview-dark {

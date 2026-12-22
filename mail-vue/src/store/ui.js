@@ -10,7 +10,9 @@ export const useUiStore = defineStore('ui', {
         changePreview: 0,
         previewData: {},
         key: 0,
-        dark: false,
+        dark: true,
+        // 仙侠主题（默认）/ 原始主题切换，见 components/theme-selector
+        xianxia: true,
         // 手机端底部导航信号：私信页回到会话列表
         dmListSignal: 0,
         // 手机端底部导航信号：打开右上角头像/账号卡
@@ -31,6 +33,6 @@ export const useUiStore = defineStore('ui', {
         }
     },
     persist: {
-        pick: ['accountShow','dark'],
+        pick: ['accountShow','dark','xianxia'],
     },
 })

@@ -22,15 +22,18 @@
   <script>
     const uiStoreStr =  localStorage.getItem('ui')
     let isDark = false
+    let isXianxia = true
     if (uiStoreStr) {
       const uiStore =  JSON.parse(uiStoreStr)
       isDark = uiStore.dark
+      isXianxia = uiStore.xianxia !== false
       const root = document.documentElement
       root.setAttribute('class', isDark ? 'dark' : '');
     }
+    document.documentElement.dataset.theme = isXianxia ? 'xianxia' : 'original';
     const metaTag = document.getElementById('theme-color-meta');
     const isMobile =  !window.matchMedia("(pointer: fine) and (hover: hover)").matches;
-    metaTag.setAttribute('content', isDark ? (isMobile ? '#141414' : '#000000') : (isMobile ? '#FFFFFF' : '#F1F1F1'));
+    metaTag.setAttribute('content', isXianxia ? '#141438' : (isDark ? (isMobile ? '#141414' : '#000000') : (isMobile ? '#FFFFFF' : '#F1F1F1')));
   </script>
 </head>
 <style>
