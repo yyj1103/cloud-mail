@@ -265,7 +265,7 @@ html[data-theme="xianxia"]:root, html[data-theme="xianxia"].dark {
     --regular-text-color: #c9d0ff;
     --light-border-color: rgba(160, 170, 255, 0.18);
     --choose-account-background: rgba(124, 123, 255, 0.32);
-    --email-scroll-content-color: rgba(214, 219, 255, 0.58);
+    --email-scroll-content-color: rgba(190, 198, 245, 0.88);
     --search-hit-background: #8a6a12;
     --email-hover-background: rgba(124, 123, 255, 0.16);
     --email-right-click-background: rgba(176, 107, 255, 0.18);
@@ -388,17 +388,80 @@ html[data-theme="xianxia"] .el-empty__description p { color: #aab3e8 !important;
 html[data-theme="xianxia"] .el-divider { border-color: rgba(160, 170, 255, 0.2) !important; }
 html[data-theme="xianxia"] .el-divider__text { background: transparent !important; color: #aab3e8 !important; }
 
-/* 邮件正文保留白卡，长文可读；纯文本正文同样白底深字 */
-html[data-theme="xianxia"] .email-text {
-    background: rgba(255, 255, 255, 0.94) !important;
+/* 邮件正文保留白卡，长文可读；只限阅读页 pre.email-text，
+   列表里的 div.email-text 是主题+预览容器，不能套白卡（曾与背景割裂） */
+html[data-theme="xianxia"] pre.email-text {
+    background: rgba(255, 255, 255, 0.96) !important;
     color: #1a1d33 !important;
-    border-radius: 10px;
+    border: 1px solid rgba(170, 180, 255, 0.45);
+    border-radius: 14px;
+    box-shadow: 0 12px 36px rgba(4, 6, 32, 0.45);
     padding: 16px !important;
 }
 html[data-theme="xianxia"] .shadow-html {
-    background: rgba(255, 255, 255, 0.94);
-    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid rgba(170, 180, 255, 0.45);
+    border-radius: 14px;
+    box-shadow: 0 12px 36px rgba(4, 6, 32, 0.45);
     overflow: hidden;
+}
+
+/* 邮件列表：深蓝紫玻璃卡片，融入仙侠背景，不用纯白 */
+html[data-theme="xianxia"] .email-row {
+    background: transparent !important;
+    box-shadow: none !important;
+}
+html[data-theme="xianxia"] .email-row::before {
+    content: "";
+    position: absolute;
+    inset: 3px 8px;
+    z-index: -1;
+    border-radius: 16px;
+    background: linear-gradient(135deg, rgba(38, 42, 96, 0.62), rgba(20, 22, 62, 0.52));
+    border: 1px solid rgba(160, 170, 255, 0.22);
+    box-shadow: inset 0 1px 0 rgba(200, 208, 255, 0.14), 0 6px 20px rgba(4, 6, 32, 0.28);
+    backdrop-filter: blur(12px) saturate(1.35);
+    -webkit-backdrop-filter: blur(12px) saturate(1.35);
+    transition: background 0.15s ease-in-out, border-color 0.15s ease-in-out;
+}
+html[data-theme="xianxia"] .email-row:hover::before {
+    background: linear-gradient(135deg, rgba(58, 62, 128, 0.72), rgba(30, 32, 82, 0.62));
+    border-color: rgba(170, 180, 255, 0.38);
+}
+html[data-theme="xianxia"] .email-row[data-checked="true"]::before,
+html[data-theme="xianxia"] .email-row.right-checked::before {
+    background: linear-gradient(135deg, rgba(96, 92, 200, 0.55), rgba(52, 44, 128, 0.55));
+    border-color: rgba(190, 198, 255, 0.55);
+}
+html[data-theme="xianxia"] .email-row[data-unread="true"]::before {
+    border-color: rgba(150, 160, 255, 0.45);
+    box-shadow: inset 3px 0 0 #7c7bff, inset 0 1px 0 rgba(200, 208, 255, 0.18), 0 6px 20px rgba(4, 6, 32, 0.28);
+}
+html[data-theme="xianxia"] .email-row .email-text {
+    background: transparent !important;
+    color: inherit !important;
+    padding: 0 !important;
+    border-radius: 0;
+}
+html[data-theme="xianxia"] .email-row .email-sender { color: #ffffff !important; }
+html[data-theme="xianxia"] .email-row .subject-text { color: #eef1ff !important; }
+html[data-theme="xianxia"] .email-row .email-content,
+html[data-theme="xianxia"] .email-row .user-info { color: rgba(190, 198, 245, 0.88) !important; }
+html[data-theme="xianxia"] .email-row .phone-time,
+html[data-theme="xianxia"] .email-row .email-time { color: #a3aee6 !important; }
+
+/* 其他组件玻璃化，避免大面积纯白 */
+html[data-theme="xianxia"] .el-collapse, html[data-theme="xianxia"] .el-descriptions,
+html[data-theme="xianxia"] .el-tree, html[data-theme="xianxia"] .el-upload-dragger {
+    --el-collapse-header-bg-color: transparent;
+    --el-collapse-content-bg-color: transparent;
+    --el-descriptions-table-border: rgba(160, 170, 255, 0.2);
+    --el-tree-bg-color: transparent;
+    background: transparent !important;
+    color: var(--el-text-color-regular);
+}
+html[data-theme="xianxia"] .el-skeleton__item {
+    background: rgba(140, 150, 255, 0.18) !important;
 }
 
 /* 写信编辑器（TinyMCE）正文区白底 */
