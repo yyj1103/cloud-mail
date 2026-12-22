@@ -42,6 +42,17 @@ const routes = [
                 }
             },
             {
+                // 微信「我」页式全屏个人页：手机端底部「我的」进这里
+                path: '/me',
+                name: 'me',
+                component: () => import('@/views/me/index.vue'),
+                meta: {
+                    title: 'myProfile',
+                    name: 'me',
+                    menu: true
+                }
+            },
+            {
                 path: '/starred',
                 name: 'star',
                 component: () => import('@/views/star/index.vue'),

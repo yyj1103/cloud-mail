@@ -3,7 +3,7 @@
        电脑端完全隐藏。私信聊天窗口内也隐藏（dmStore.inChat）。 -->
   <div class="mobile-chrome" v-show="chromeVisible">
     <!-- 右下角蓝色圆形 + 按钮 -->
-    <el-dropdown trigger="click" placement="top-end" @command="handleFabCommand">
+    <el-dropdown v-if="route.name !== 'me'" trigger="click" placement="top-end" @command="handleFabCommand">
       <button class="fab" :aria-label="$t('compose')">
         <Icon icon="mdi:plus" width="28" height="28" />
       </button>
@@ -45,7 +45,7 @@
         <Icon icon="fluent:settings-48-regular" width="24" height="24" />
         <span class="nav-label">{{ $t('settings') }}</span>
       </button>
-      <button class="nav-item" @click="goMe">
+      <button class="nav-item" :class="{ active: activeTab === 'me' }" @click="goMe">
         <span class="nav-avatar">
           <img v-if="userStore.user.avatar" :src="userStore.user.avatar" alt="" />
           <span v-else class="nav-avatar-letter">{{ initial }}</span>
@@ -97,8 +97,10 @@ function goSetting() {
   router.push({ name: 'setting' })
 }
 function goMe() {
-  // 打开右上角现有的头像/账号卡
-  uiStore.userCardSignal++
+  // 微信「我」页式全屏个人页（以前打开右上角小账号卡，显示不对）
+  if (route.name !== 'me') {
+    router.push({ name: 'me' })
+  }
 }
 function handleFabCommand(cmd) {
   if (cmd === 'compose') {
