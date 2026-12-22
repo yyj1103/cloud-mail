@@ -805,7 +805,7 @@ function submitRegister() {
   align-items: center;
   border-radius: 50%;
   background: var(--el-bg-color);
-  bottom: 10px;
+  bottom: 84px;
   right: 10px;
   z-index: 1000;
   border: 1px solid var(--el-border-color-light);
@@ -963,10 +963,16 @@ function submitRegister() {
 }
 
   .site-footer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
   text-align: center;
   font-size: 12px;
   color: #c6cfff;
-  padding: 12px 16px;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  line-height: 1.7;
   border-top: 1px solid rgba(150, 162, 255, 0.25);
   background: rgba(10, 12, 40, 0.55);
   backdrop-filter: blur(10px);
