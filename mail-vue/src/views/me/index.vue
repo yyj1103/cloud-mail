@@ -50,29 +50,6 @@
         </button>
       </section>
 
-      <!-- 游戏组：站内真实游戏入口 -->
-      <section class="me-card me-group">
-        <button class="me-row" @click="router.push({name:'race'})">
-          <span class="me-row-icon icon-game"><Icon icon="mdi:run-fast" width="20" height="20"/></span>
-          <span class="me-row-label">{{ $t('cmfly') }}</span>
-          <Icon class="me-arrow" icon="mingcute:right-line" width="18" height="18"/>
-        </button>
-        <button class="me-row" @click="router.push({name:'piano'})">
-          <span class="me-row-icon icon-piano"><Icon icon="mdi:music" width="20" height="20"/></span>
-          <span class="me-row-label">{{ $t('piano') }}</span>
-          <Icon class="me-arrow" icon="mingcute:right-line" width="18" height="18"/>
-        </button>
-        <button class="me-row" @click="router.push({name:'vbs'})">
-          <span class="me-row-icon icon-car"><Icon icon="mdi:car-sports" width="20" height="20"/></span>
-          <span class="me-row-label">{{ $t('viceBay') }}</span>
-          <Icon class="me-arrow" icon="mingcute:right-line" width="18" height="18"/>
-        </button>
-        <button class="me-row" @click="router.push({name:'ra'})">
-          <span class="me-row-icon icon-ra"><Icon icon="mdi:sword" width="20" height="20"/></span>
-          <span class="me-row-label">{{ $t('steelDawn') }}</span>
-          <Icon class="me-arrow" icon="mingcute:right-line" width="18" height="18"/>
-        </button>
-      </section>
 
       <!-- 关于组 -->
       <section class="me-card me-group">

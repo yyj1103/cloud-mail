@@ -63,7 +63,9 @@ const isDmChat = computed(() => route.path.startsWith('/dm') && dmStore.inChat)
 // 邮件列表页（收件箱/星标/已发送/全部邮件/草稿）也不显示布局里的页脚：
 // 页脚由列表组件放在滚动内容最后（见 components/email-scroll/index.vue），滑到底才出现
 const mailListPaths = ['/inbox', '/starred', '/sent', '/all-mail', '/drafts']
-const showFooter = computed(() => !route.path.startsWith('/dm') && !mailListPaths.includes(route.path))
+// 「我的」页也不显示布局页脚：内容区高度固定，页脚会压在溢出的菜单上遮挡内容；
+// 我的页底部已有自己的版本行，滚动到底能看到退出登录
+const showFooter = computed(() => !route.path.startsWith('/dm') && route.path !== '/me' && !mailListPaths.includes(route.path))
 const writerRef = ref({})
 const isMobile = ref(window.innerWidth < 1025)
 const handleResize = () => {
