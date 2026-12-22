@@ -218,3 +218,189 @@ html[data-theme-to="light"]::view-transition-old(root) {
     from { clip-path: circle(var(--vt-end-radius, 0px) at var(--vt-x) var(--vt-y)); }
     to   { clip-path: circle(0px at var(--vt-x) var(--vt-y)); }
 }
+
+/* ===== 七玄Mail 仙侠主题（2026-12-22）：邮箱内部背景 = www 仙侠巨月云海 =====
+   背景图数据只存一份在 index.html 的 --xianxia-bg，加载页与邮箱内部共用。
+   浅色/深色模式统一成深蓝紫玻璃拟态，文字浅色；邮件正文保留白卡可读。 */
+html:root, html.dark {
+    --el-color-primary: #6d6bff !important;
+    --el-color-primary-dark-2: #5a58e6 !important;
+    --el-color-primary-light-3: #8f8dff !important;
+    --el-color-primary-light-5: #a5a4ff !important;
+    --el-color-primary-light-7: rgba(124, 123, 255, 0.45) !important;
+    --el-color-primary-light-8: rgba(124, 123, 255, 0.32) !important;
+    --el-color-primary-light-9: rgba(124, 123, 255, 0.18) !important;
+    --el-bg-color: rgba(18, 20, 56, 0.68) !important;
+    --el-bg-color-page: transparent !important;
+    --el-bg-color-overlay: rgba(22, 24, 64, 0.95) !important;
+    --el-fill-color: rgba(120, 130, 255, 0.14) !important;
+    --el-fill-color-light: rgba(120, 130, 255, 0.10) !important;
+    --el-fill-color-lighter: rgba(120, 130, 255, 0.07) !important;
+    --el-fill-color-extra-light: rgba(120, 130, 255, 0.05) !important;
+    --el-fill-color-dark: rgba(120, 130, 255, 0.20) !important;
+    --el-fill-color-darker: rgba(120, 130, 255, 0.26) !important;
+    --el-fill-color-blank: rgba(20, 22, 60, 0.55) !important;
+    --el-text-color-primary: #f2f4ff !important;
+    --el-text-color-regular: #d6dbff !important;
+    --el-text-color-secondary: #aab3e8 !important;
+    --el-text-color-placeholder: #8b94c9 !important;
+    --el-text-color-disabled: #6f78a8 !important;
+    --el-border-color: rgba(160, 170, 255, 0.28) !important;
+    --el-border-color-light: rgba(160, 170, 255, 0.20) !important;
+    --el-border-color-lighter: rgba(160, 170, 255, 0.14) !important;
+    --el-border-color-extra-light: rgba(160, 170, 255, 0.10) !important;
+    --el-border-color-dark: rgba(160, 170, 255, 0.36) !important;
+    --el-border-color-darker: rgba(160, 170, 255, 0.44) !important;
+    --el-card-bg-color: rgba(24, 26, 68, 0.72) !important;
+    --el-mask-color: rgba(6, 8, 32, 0.65) !important;
+    --extra-light-fill: rgba(140, 150, 255, 0.08);
+    --settings-page-background: transparent;
+    --light-ill: rgba(140, 150, 255, 0.12);
+    --light-border: rgba(160, 170, 255, 0.22);
+    --aside-backgound: rgba(14, 16, 48, 0.72);
+    --aside-menu-active-background: rgba(124, 123, 255, 0.30);
+    --loadding-background: rgba(10, 12, 44, 0.55);
+    --dark-border: rgba(170, 180, 255, 0.40);
+    --base-fill: rgba(120, 130, 255, 0.12);
+    --regular-text-color: #c9d0ff;
+    --light-border-color: rgba(160, 170, 255, 0.18);
+    --choose-account-background: rgba(124, 123, 255, 0.32);
+    --email-scroll-content-color: rgba(214, 219, 255, 0.58);
+    --search-hit-background: #8a6a12;
+    --email-hover-background: rgba(124, 123, 255, 0.16);
+    --email-right-click-background: rgba(176, 107, 255, 0.18);
+    --form-desc-color: #aab3e8;
+    --login-switch-color: #9db8ff;
+    --scrollbar-track-color: #7c86c9;
+    --base-border-color: rgba(160, 170, 255, 0.28);
+    --secondary-text-color: #aab3e8;
+    --message-block-color: rgba(0, 0, 0, 0);
+}
+
+body {
+    background: #0a0c2c;
+    color: var(--el-text-color-primary);
+}
+
+/* 仙侠背景全屏固定层：巨月云海 + 深蓝紫遮罩，保证玻璃面板上文字可读 */
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+        linear-gradient(180deg, rgba(10, 12, 44, 0.42), rgba(24, 18, 66, 0.62)),
+        var(--xianxia-bg) center / cover no-repeat;
+}
+
+#app {
+    position: relative;
+    z-index: 1;
+}
+
+/* 主布局透出背景：容器透明，侧栏/顶栏/底部导航玻璃模糊 */
+.main-container, .fullscreen-view {
+    background: transparent !important;
+}
+.el-aside, .el-header {
+    backdrop-filter: blur(14px) saturate(1.3);
+    -webkit-backdrop-filter: blur(14px) saturate(1.3);
+}
+.el-header {
+    background: rgba(16, 18, 52, 0.55) !important;
+}
+.site-footer {
+    background: rgba(14, 16, 48, 0.55) !important;
+    color: #c6cfff !important;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+/* Element Plus 浮层/卡片/表格玻璃化 */
+.el-card, .el-dialog, .el-drawer, .el-popover.el-popper, .el-dropdown__popper.el-popper,
+.el-select__popper.el-popper, .el-picker__popper.el-popper, .el-message-box {
+    background: rgba(22, 24, 64, 0.92) !important;
+    border: 1px solid rgba(160, 170, 255, 0.25);
+    backdrop-filter: blur(16px) saturate(1.3);
+    -webkit-backdrop-filter: blur(16px) saturate(1.3);
+    color: var(--el-text-color-primary);
+}
+.el-table {
+    --el-table-bg-color: transparent !important;
+    --el-table-tr-bg-color: transparent !important;
+    --el-table-header-bg-color: rgba(120, 130, 255, 0.14) !important;
+    --el-table-row-hover-bg-color: rgba(124, 123, 255, 0.16) !important;
+    --el-table-border-color: rgba(160, 170, 255, 0.18) !important;
+    --el-table-text-color: var(--el-text-color-regular) !important;
+    --el-table-header-text-color: var(--el-text-color-primary) !important;
+    background: transparent !important;
+}
+.el-input__wrapper, .el-textarea__inner, .el-select__wrapper {
+    background: rgba(20, 22, 60, 0.55) !important;
+    box-shadow: 0 0 0 1px rgba(160, 170, 255, 0.28) inset !important;
+}
+.el-button:not(.el-button--primary):not(.el-button--success):not(.el-button--warning):not(.el-button--danger):not(.el-button--info) {
+    --el-button-bg-color: rgba(120, 130, 255, 0.14);
+    --el-button-border-color: rgba(160, 170, 255, 0.32);
+    --el-button-text-color: #e6eaff;
+    --el-button-hover-bg-color: rgba(124, 123, 255, 0.28);
+    --el-button-hover-border-color: rgba(170, 180, 255, 0.5);
+    --el-button-hover-text-color: #ffffff;
+}
+.el-button--primary {
+    --el-button-bg-color: #6d6bff;
+    --el-button-border-color: #6d6bff;
+    --el-button-hover-bg-color: #7f7dff;
+    --el-button-hover-border-color: #7f7dff;
+    --el-button-active-bg-color: #5a58e6;
+    --el-button-active-border-color: #5a58e6;
+}
+.el-menu {
+    --el-menu-bg-color: transparent !important;
+    --el-menu-text-color: #d6dbff !important;
+    --el-menu-hover-bg-color: rgba(124, 123, 255, 0.18) !important;
+    --el-menu-active-color: #ffffff !important;
+    background: transparent !important;
+}
+.el-tabs {
+    --el-tabs-header-height: 40px;
+}
+.el-switch {
+    --el-switch-off-color: rgba(140, 150, 255, 0.35);
+}
+.el-tag {
+    --el-tag-bg-color: rgba(124, 123, 255, 0.22);
+    --el-tag-border-color: rgba(160, 170, 255, 0.35);
+    --el-tag-text-color: #dfe4ff;
+}
+.el-pagination {
+    --el-pagination-bg-color: transparent !important;
+    --el-pagination-button-bg-color: rgba(120, 130, 255, 0.14) !important;
+    --el-pagination-text-color: #d6dbff !important;
+    --el-pagination-button-color: #d6dbff !important;
+    --el-pagination-button-disabled-bg-color: rgba(120, 130, 255, 0.06) !important;
+}
+.el-loading-mask {
+    background-color: rgba(10, 12, 44, 0.55) !important;
+}
+.el-empty__description p { color: #aab3e8 !important; }
+.el-divider { border-color: rgba(160, 170, 255, 0.2) !important; }
+.el-divider__text { background: transparent !important; color: #aab3e8 !important; }
+
+/* 邮件正文保留白卡，长文可读；纯文本正文同样白底深字 */
+.email-text {
+    background: rgba(255, 255, 255, 0.94) !important;
+    color: #1a1d33 !important;
+    border-radius: 10px;
+    padding: 16px !important;
+}
+.shadow-html {
+    background: rgba(255, 255, 255, 0.94);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+/* 写信编辑器（TinyMCE）正文区白底 */
+.tox .tox-edit-area__iframe { background: #ffffff !important; }
+.tox:not(.tox-tinymce-inline) .tox-editor-header { background: rgba(22, 24, 64, 0.92) !important; }
