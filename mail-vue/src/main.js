@@ -11,7 +11,7 @@ import perm from "@/perm/perm.js";
 const pinia = createPinia().use(piniaPersistedState)
 import i18n from "@/i18n/index.js";
 const app = createApp(App).use(pinia)
-await init()
+try { await init() } catch (e) { console.error('init 失败，继续挂载', e) }
 app.use(router).use(i18n).directive('perm',perm)
 app.config.devtools = true;
 

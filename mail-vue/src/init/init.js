@@ -25,13 +25,32 @@ export async function init() {
 
     let setting = null;
 
+    // 初始化接口冷启动偶发失败时自动重试，别让首屏卡死在加载页
+    async function loadWebsiteConfig() {
+        let lastError = null;
+        for (let i = 0; i < 3; i++) {
+            try {
+                return await websiteConfig();
+            } catch (e) {
+                lastError = e;
+                if (i < 2) await new Promise(r => setTimeout(r, 800 * (i + 1)));
+            }
+        }
+        console.error('websiteConfig 加载失败，使用兜底配置', lastError);
+        return {
+            title: '七玄Mail',
+            domainList: ['qixuan.ccwu.cc', 'yeqixuan.loc.cc', 'yyjsrkl1103.loc.cc', 'yqxmail.us.ci'],
+            loginOpacity: 1,
+        };
+    }
+
     if (token) {
         const userPromise = loginUserInfo().catch(e => {
             console.error(e);
             return null;
         });
 
-        const [s, user] = await Promise.all([websiteConfig(), userPromise]);
+        const [s, user] = await Promise.all([loadWebsiteConfig(), userPromise]);
         setting = s;
         settingStore.settings = setting;
         settingStore.domainList = setting.domainList;
@@ -49,7 +68,7 @@ export async function init() {
         }
 
     } else {
-        setting = await websiteConfig();
+        setting = await loadWebsiteConfig();
         settingStore.settings = setting;
         settingStore.domainList = setting.domainList;
         document.title = setting.title;
