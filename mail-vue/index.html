@@ -70,7 +70,24 @@
     0%,100% { transform: scale(1); filter: drop-shadow(0 0 12px rgba(190,200,255,.55)); }
     50% { transform: scale(1.045); filter: drop-shadow(0 0 26px rgba(200,210,255,.95)); }
   }
-  .loading-text { color: #dfe4ff; font-size: 15px; letter-spacing: .35em; text-indent: .35em; text-shadow: 0 2px 12px rgba(0,0,20,.8); font-family: "PingFang SC","Microsoft YaHei",sans-serif; }
+  /* 液态金属流光字（参考 reactbits/aceternity 金属光泽文字，纯 CSS 实现） */
+  .loading-text {
+    font-size: 16px; font-weight: 600; letter-spacing: .35em; text-indent: .35em;
+    font-family: "PingFang SC","Microsoft YaHei",sans-serif;
+    background: linear-gradient(100deg,
+      #7e88b8 0%, #c3cbf2 18%, #f7f9ff 32%, #ffffff 40%, #aeb9e8 52%,
+      #e6ebff 64%, #8b96c9 78%, #d9e1ff 90%, #7e88b8 100%);
+    background-size: 220% 100%;
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent; color: transparent;
+    filter: drop-shadow(0 2px 10px rgba(120,140,255,.45)) drop-shadow(0 1px 2px rgba(0,0,30,.6));
+    animation: loading-metal-flow 3s ease-in-out infinite;
+  }
+  @keyframes loading-metal-flow {
+    0% { background-position: 110% 0; }
+    55% { background-position: -10% 0; }
+    100% { background-position: -10% 0; }
+  }
   .loading-progress {
     position: relative; width: 150px; height: 5px; overflow: hidden; border-radius: 999px;
     background: rgba(180,190,255,.22);
@@ -90,7 +107,7 @@
   .loading-complete .loading-progress::after { animation: none; transform: translateX(150px); transition: transform 200ms linear; }
   @keyframes loading-progress-grow { 0% { transform: scaleX(0); } 100% { transform: scaleX(1); } }
   @keyframes loading-progress-peg { 0% { transform: translateX(-36px); } 100% { transform: translateX(150px); } }
-  @media (prefers-reduced-motion: reduce) { .loading-bg,.loading-image { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .loading-bg,.loading-image,.loading-text { animation: none; } .loading-text { background-position: 50% 0; } }
 </style>
 <body>
 <div id="loading-first" >
