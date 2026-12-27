@@ -467,3 +467,174 @@ html[data-theme="xianxia"] .el-skeleton__item {
 /* 写信编辑器（TinyMCE）正文区白底 */
 html[data-theme="xianxia"] .tox .tox-edit-area__iframe { background: #ffffff !important; }
 html[data-theme="xianxia"] .tox:not(.tox-tinymce-inline) .tox-editor-header { background: rgba(22, 24, 64, 0.92) !important; }
+
+/* ===== 设计打磨层（2026-12-27）=====
+   参考 Animate UI / Motion Primitives 的微动效思路：只动字体层级、间距节奏、
+   配色细节与交互动画，保留原业务逻辑，别过度装饰。
+   全部走现有 CSS 变量，浅色 / 深色 / 仙侠三套主题自动适配。 */
+:root {
+    --qixuan-motion-fast: 120ms;
+    --qixuan-motion-base: 200ms;
+    --qixuan-motion-slow: 320ms;
+    --qixuan-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --qixuan-motion-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+    /* 圆角与阴影：克制的一档，不走大圆角模板风 */
+    --el-border-radius-base: 8px;
+    --el-border-radius-small: 6px;
+    --el-card-border-radius: 12px;
+    --el-box-shadow: 0 12px 32px rgba(16, 24, 40, 0.12), 0 2px 6px rgba(16, 24, 40, 0.08);
+    --el-box-shadow-light: 0 4px 16px rgba(16, 24, 40, 0.08);
+    --el-box-shadow-lighter: 0 2px 8px rgba(16, 24, 40, 0.06);
+    --el-box-shadow-dark: 0 16px 48px rgba(16, 24, 40, 0.20);
+    --el-transition-duration: 240ms;
+    --el-transition-duration-fast: 160ms;
+}
+
+/* 字体层级：系统字体栈补齐安卓，抗锯齿与数字等宽 */
+body {
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto,
+        "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "微软雅黑", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4 {
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+}
+
+.el-dialog__title, .el-drawer__title, .el-message-box__title {
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+.el-table, .el-pagination, .el-statistic, time {
+    font-variant-numeric: tabular-nums;
+}
+
+::selection {
+    background: var(--el-color-primary-light-7);
+}
+
+/* 链接：颜色过渡，不抢按钮的戏 */
+a {
+    color: var(--el-color-primary);
+    text-decoration: none;
+    transition: color var(--qixuan-motion-fast) var(--qixuan-motion-ease);
+}
+a:hover {
+    color: var(--el-color-primary-dark-2);
+}
+
+/* 按钮微反馈：按下轻缩，主按钮悬停带一层同色光晕 */
+.el-button {
+    transition: transform var(--qixuan-motion-fast) var(--qixuan-motion-ease),
+        background-color var(--qixuan-motion-base) var(--qixuan-motion-ease),
+        border-color var(--qixuan-motion-base) var(--qixuan-motion-ease),
+        color var(--qixuan-motion-base) var(--qixuan-motion-ease),
+        box-shadow var(--qixuan-motion-base) var(--qixuan-motion-ease);
+}
+.el-button:not(.is-disabled):active {
+    transform: scale(0.97);
+}
+.el-button--primary:not(.is-disabled):hover {
+    box-shadow: 0 4px 14px color-mix(in srgb, var(--el-color-primary) 35%, transparent);
+}
+
+/* 菜单 / 下拉 / 表格行 / 邮件行：背景色平滑过渡 */
+.el-menu-item, .el-sub-menu__title, .el-dropdown-menu__item,
+.el-table__body tr, .email-row {
+    transition: background-color var(--qixuan-motion-base) var(--qixuan-motion-ease),
+        color var(--qixuan-motion-base) var(--qixuan-motion-ease);
+}
+
+/* 卡片：阴影过渡，悬停时轻轻浮起 */
+.el-card {
+    transition: box-shadow var(--qixuan-motion-base) var(--qixuan-motion-ease);
+}
+
+/* 输入框聚焦：柔和外圈，仙侠主题单独补一层同色光晕 */
+.el-input__wrapper, .el-textarea__inner, .el-select__wrapper {
+    transition: box-shadow var(--qixuan-motion-base) var(--qixuan-motion-ease);
+}
+.el-input__wrapper.is-focus, .el-select__wrapper.is-focused {
+    box-shadow: 0 0 0 1px var(--el-color-primary) inset,
+        0 0 0 3px var(--el-color-primary-light-9);
+}
+html[data-theme="xianxia"] .el-input__wrapper.is-focus,
+html[data-theme="xianxia"] .el-select__wrapper.is-focused {
+    box-shadow: 0 0 0 1px rgba(143, 141, 255, 0.9) inset,
+        0 0 0 3px rgba(124, 123, 255, 0.28) !important;
+}
+
+/* 弹窗入场：从 EP 默认的下坠 20px 收成轻浮 + 微缩放，缓动更顺 */
+@keyframes dialog-fade-in {
+    0% { opacity: 0; transform: translateY(10px) scale(0.98); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes dialog-fade-out {
+    0% { opacity: 1; transform: translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateY(6px) scale(0.99); }
+}
+.dialog-fade-enter-active .el-overlay-dialog,
+.dialog-fade-leave-active .el-overlay-dialog {
+    animation-timing-function: var(--qixuan-motion-ease);
+}
+.el-dialog, .el-message-box {
+    border-radius: 16px;
+}
+
+/* 下拉浮层：去掉 scaleY 压扁感，改成整体微缩放 + 淡入 */
+.el-zoom-in-top-enter-active, .el-zoom-in-top-leave-active {
+    transition: opacity var(--qixuan-motion-base) var(--qixuan-motion-ease),
+        transform var(--qixuan-motion-base) var(--qixuan-motion-ease);
+}
+.el-zoom-in-top-enter-from, .el-zoom-in-top-leave-active {
+    opacity: 0;
+    transform: scale(0.96) translateY(-4px);
+}
+.el-zoom-in-top-enter-active[data-popper-placement^=bottom],
+.el-zoom-in-top-leave-active[data-popper-placement^=bottom] {
+    transform-origin: top center;
+}
+.el-zoom-in-top-enter-active[data-popper-placement^=top],
+.el-zoom-in-top-leave-active[data-popper-placement^=top] {
+    transform-origin: bottom center;
+}
+
+/* 顶部进度条与主色一致，带一点光 */
+#nprogress .bar {
+    background: var(--el-color-primary);
+    box-shadow: 0 0 10px var(--el-color-primary);
+}
+#nprogress .peg {
+    box-shadow: 0 0 10px var(--el-color-primary), 0 0 5px var(--el-color-primary);
+}
+
+/* 滚动条：细、圆、悬停加深 */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-track-color);
+    border-radius: 8px;
+}
+::-webkit-scrollbar-thumb:hover { background: var(--dark-border); }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* 键盘焦点可见（鼠标点击不描边） */
+:focus-visible {
+    outline: 2px solid var(--el-color-primary-light-5);
+    outline-offset: 2px;
+}
+
+/* 尊重系统的减少动态效果设置 */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
