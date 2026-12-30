@@ -13,12 +13,12 @@
         :class="(uiStore.asideShow && isMobile)? 'overlay-show':'overlay-hide'"
         @click="uiStore.asideShow = false"
     ></div>
-    <el-container class="main-container" :class="{ 'no-bottom-pad': isDmChat }">
+    <el-container class="main-container" :class="{ 'no-bottom-pad': isDmChat || route.name === 'content', 'mail-reader': route.name === 'content' }">
       <el-main>
         <el-header>
             <Header />
         </el-header>
-        <Main />
+        <Main class="layout-view" />
         <div class="site-footer" v-if="showFooter">
                     <div>七玄仙尊 © 2026. All Rights Reserved.</div>
                     <div>作者博客：<a href="https://blog.qixuan.ccwu.cc" target="_blank">blog.qixuan.ccwu.cc</a><span class="footer-sep">·</span>【合作联络】QQ：2384726093</div>
@@ -39,6 +39,8 @@
   overflow: hidden;
   background: var(--el-bg-color);
 }
+
+
 </style>
 
 <script setup>
@@ -149,6 +151,14 @@ onBeforeUnmount(() => {
 .main-container.no-bottom-pad {
   @media (max-width: 767px) {
     padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+}
+
+@media (max-width: 767px) {
+  .main-container.mail-reader {
+    padding-top: var(--safe-top);
+    .el-header, .site-footer { display: none; }
+    .layout-view { height: 100%; }
   }
 }
 

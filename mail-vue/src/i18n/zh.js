@@ -1,4 +1,6 @@
 const zh = {
+    mailTab: '邮件',
+    selectMail: '选择邮件 {name}',
     inbox: '收件箱',
     compose: '撰写邮件',
     drafts: '草稿箱',

@@ -1,6 +1,11 @@
 <template>
   <div class="email-container">
-    <div class="header-actions">
+    <div class="header-actions" :class="{ browsing: type !== 'all-email' && !checkedEmailCount }">
+      <nav v-if="type !== 'all-email' && !checkedEmailCount" class="folders">
+        <router-link v-for="folder in folders" :key="folder.name" :to="{ name: folder.name }">
+          {{ t(folder.meta.title) }}
+        </router-link>
+      </nav>
       <el-checkbox
           v-model="checkAll"
           :indeterminate="isIndeterminate"
@@ -21,6 +26,7 @@
       </div>
 
       <div class="header-right">
+        <span class="selection-count" v-if="checkedEmailCount">{{ t('dmSelectedCount', { n: checkedEmailCount }) }}</span>
         <span class="email-count" v-if="total">{{ $t('emailCount', {total: total}) }}</span>
         <Icon v-if="showAccountIcon" class="more-icon icon" width="16" height="16" icon="akar-icons:dot-grid-fill"
               @click="changeAccountShow"/>
@@ -56,7 +62,15 @@
               </div>
               <div v-if="!showStar"></div>
               <!-- 手机端 Telegram 式首字母头像（电脑端隐藏） -->
-              <div class="mail-letter-avatar" :style="{ background: avatarColor(item) }">{{ senderInitial(item) }}</div>
+              <button type="button" class="mail-letter-avatar"
+                      :aria-label="t('selectMail', { name: item.name || item.subject || senderInitial(item) })"
+                      :aria-pressed="item.checked" :disabled="!item.checked && isSelectMax"
+                      :style="{ '--avatar': avatarColor(item) }" @click.stop="toggleRowChecked(item)">
+                <svg v-if="item.checked" width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M5 12l5 5L20 7" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <template v-else>{{ senderInitial(item) }}</template>
+              </button>
               <div class="title" :class="accountShow ? 'title-column' : 'title-column'">
 
                 <div class="email-sender" :style=" (showStatus ? 'gap: 10px;' : '') + ((item.unread === EmailUnreadEnum.UNREAD && showUnread)  ? 'font-weight: bold' : '')">
@@ -256,6 +270,13 @@ import {useI18n} from "vue-i18n";
 import {EmailUnreadEnum} from "@/enums/email-enum.js";
 import { UseVirtualList } from '@vueuse/components'
 import { useScroll } from '@vueuse/core'
+
+import { useRouter } from 'vue-router'
+
+const router = useRouter()
+const folders = ['email', 'star', 'send', 'draft']
+  .filter(name => router.hasRoute(name))
+  .map(name => router.resolve({ name }))
 
 const props = defineProps({
   getEmailList: Function,
@@ -942,12 +963,16 @@ function applyHighlight(email) {
 
 // 手机端 Telegram 式首字母头像：发件人名字首字符 + 按发件人取色的背景（只用于显示，不改数据）
 const AVATAR_COLORS = ['#5b8def', '#4caf50', '#f2994a', '#e05d8f', '#7c6ff0', '#2bb3a3']
+function avatarName(email) {
+  if (props.type === 'draft') return email.receiveEmail?.[0] || '?'
+  return email.name || email.sendEmail || '?'
+}
 function senderInitial(email) {
-  const name = (email.name || email.sendEmail || '?').trim()
-  return name.charAt(0).toUpperCase()
+  const name = avatarName(email).trim()
+  return Array.from(name)[0]?.toUpperCase() || '?'
 }
 function avatarColor(email) {
-  const key = email.name || email.sendEmail || ''
+  const key = avatarName(email)
   let hash = 0
   for (let i = 0; i < key.length; i++) hash = (hash * 31 + key.charCodeAt(i)) >>> 0
   return AVATAR_COLORS[hash % AVATAR_COLORS.length]
@@ -1505,99 +1530,107 @@ ul {
   margin: 0;
 }
 
-// 手机端（≤767px）Telegram 式邮箱列表：圆头像、发件人加粗、主题+内容预览一行、右边时间+未读蓝点
+.folders, .selection-count { display: none; }
+
 @media (max-width: 767px) {
-  :deep(.email-row) {
-    padding: 8px 12px;
-    height: 83px;
-
-    // 每行复选框在手机端隐藏（批量操作仍可用顶栏的全选框）；星标在 1366px 以下本来就隐藏
-    .checkbox,
-    .all-email-checkbox {
-      display: none;
-    }
-
-    .mail-letter-avatar {
-      display: flex;
-      flex-shrink: 0;
-      width: 52px;
-      height: 52px;
-      border-radius: 50%;
-      align-items: center;
-      justify-content: center;
-      color: #fff;
-      font-size: 22px;
-      font-weight: bold;
-      margin-right: 12px;
-    }
-
-    // 全部邮件（132px 行）：头像顶部对齐名字行
-    &.all-email .mail-letter-avatar {
-      align-self: flex-start;
-      margin-top: 6px;
-    }
-
-    .title {
-      padding-right: 8px;
-    }
-
-    // 名字行：16px；名字里的行内未读小点隐藏，改用右侧蓝点
-    .email-sender {
-      font-size: 16px;
-
-      .unread {
-        display: none;
-      }
-    }
-
-    .phone-time {
-      font-size: 12px;
-      color: var(--el-text-color-secondary);
-    }
-
-    // 有未读时手机端时间变蓝（Telegram 样式）
-    &[data-unread="true"] .phone-time {
-      color: var(--el-color-primary);
-    }
-
-    // 主题 + 内容预览并在一行
-    .email-text {
-      display: flex;
-      align-items: center;
-      font-size: 14px;
-
-      .email-content {
-        padding-left: 6px;
-      }
-    }
-
-    // 右侧列：时间隐藏（已在名字行显示），只留未读蓝点
-    .email-right {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      justify-content: center;
-      padding-left: 8px;
-    }
-
-    .email-time {
-      display: none;
-    }
-
-    .mail-unread-dot {
-      display: block;
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--el-color-primary);
-      flex-shrink: 0;
+  .email-container { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+  .header-actions {
+    min-height: 44px;
+    padding: 0 8px;
+    gap: 6px;
+    .selection-count { display: block; white-space: nowrap; color: var(--mobile-accent); }
+    .selection-count + .email-count { display: none; }
+    .header-right { align-items: center; }
+    .header-left { column-gap: 0; }
+    .icon { box-sizing: content-box; padding: 11px; margin: 0; }
+    &.browsing {
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      gap: 0;
+      > .el-checkbox, .email-count { display: none; }
     }
   }
-
-  // 虚拟列表底部留出悬浮胶囊导航的空位（导航 56px + 底边 12px 再多留 12px），避免最后一行被导航遮住
-  .virtual {
-    padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+  .folders {
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+    a {
+      flex: 1 0 auto;
+      text-align: center;
+      padding: 0 clamp(4px, 2vw - 2.5px, 7px);
+      color: var(--el-text-color-regular);
+      text-decoration: none;
+      font-weight: 500;
+      line-height: 44px;
+      position: relative;
+      white-space: nowrap;
+      &.router-link-active {
+        color: var(--mobile-accent);
+        font-weight: 650;
+        &::after {
+          content: '';
+          position: absolute;
+          inset: auto 7px 0;
+          height: 3px;
+          background: currentColor;
+          border-radius: 4px 4px 0 0;
+        }
+      }
+    }
+  }
+  :deep(.email-row) {
+    padding: 8px 14px;
+    box-shadow: none;
+    &::after {
+      content: '';
+      position: absolute;
+      inset: auto 0 0 80px;
+      border-bottom: 1px solid var(--el-border-color-lighter);
+    }
+    .checkbox, .all-email-checkbox, .email-time, .email-sender .unread { display: none; }
+    .mail-letter-avatar {
+      display: grid;
+      place-items: center;
+      flex: none;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      color: white;
+      background: linear-gradient(155deg, #ffffff30, #00000014), var(--avatar);
+      font-size: 22px;
+      font-weight: 600;
+      margin-right: 12px;
+      &[aria-pressed="true"] { background: var(--el-color-primary); }
+      &:focus-visible { outline: 2px solid var(--el-color-primary); outline-offset: 2px; }
+    }
+    &.all-email .mail-letter-avatar { align-self: flex-start; margin-top: 6px; }
+    .title, .title > div, .name { min-width: 0; }
+    .title {
+      padding-right: 0;
+      grid-template-columns: minmax(0, 1fr) !important;
+      gap: 1px !important;
+      .email-sender {
+        font-size: 16px;
+        line-height: 22px;
+        font-weight: 600;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        .phone-time { color: var(--el-text-color-secondary); }
+      }
+      .email-text {
+        font-size: 14px;
+        line-height: 20px;
+        grid-template-columns: minmax(0, 1fr);
+        .email-content { color: var(--mobile-preview); }
+      }
+    }
+    &[data-unread="true"] .title {
+      .phone-time { color: var(--mobile-accent); }
+      .email-text { padding-right: 20px; }
+    }
+    .email-right { display: block; position: absolute; right: 15px; top: 42px; padding: 0; }
+    .mail-unread-dot { display: block; width: 11px; height: 11px; border-radius: 50%; background: var(--el-color-primary); }
+    &:active, &[data-checked="true"] { background: var(--el-color-primary-light-9); }
   }
 }
+
 
 </style>

@@ -568,4 +568,18 @@ const handleDelete = () => {
 }
 
 
+@media (max-width: 767px) {
+  .header-actions {
+    height: 50px;
+    padding: 0 6px;
+    gap: 0;
+    background: var(--mobile-bar);
+    color: white;
+    .icon { box-sizing: content-box; padding: 12px; }
+    > :first-child { margin-right: auto; }
+  }
+  .scrollbar { height: calc(100% - 50px); }
+  .container .email-title { overflow-wrap: anywhere; line-height: 1.4; margin-top: 6px; }
+}
+
 </style>

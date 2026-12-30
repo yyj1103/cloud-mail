@@ -905,6 +905,29 @@ function close() {
     color: #999896;
     line-height: 1.6;
   }
+@media (max-width: 767px) {
+  .send .write-box {
+    padding: env(safe-area-inset-top, 0px) 14px max(10px, env(safe-area-inset-bottom, 0px));
+    grid-template-rows: auto minmax(0, 1fr);
+    .title {
+      margin: 0 -14px;
+      padding: 0 4px 0 14px;
+      background: var(--mobile-bar);
+      color: white;
+      min-height: 50px;
+      .title-left { min-width: 0; grid-template-columns: auto auto minmax(0, auto) minmax(0, 1fr); }
+      .sender-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .send-email { color: #ffffffdc; }
+      > div:last-child { justify-content: center; min-width: 44px; height: 44px; }
+    }
+    .container {
+      overflow-y: auto;
+      :deep(input) { font-size: 16px; }
+      .address-toggle { min-height: 38px; min-width: 34px; }
+    }
+  }
+}
+
 </style>
 <style scoped lang="scss">
 .send {

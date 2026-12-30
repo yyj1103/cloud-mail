@@ -94,7 +94,7 @@ const handleResize = () => {
   if (['content','email','send'].includes(route.meta.name)) {
     if (innerWidth !==  window.innerWidth) {
       innerWidth = window.innerWidth;
-      uiStore.accountShow = window.innerWidth >= 767;
+      uiStore.accountShow = window.innerWidth > 767;
     }
   }
 }
@@ -177,4 +177,12 @@ const handleResize = () => {
     margin-left: 5px;
   }
 }
+@media (max-width: 767px) {
+  .main-box-show, .main-box-hide {
+    height: calc(100% - 50px - var(--safe-top));
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+}
+
 </style>

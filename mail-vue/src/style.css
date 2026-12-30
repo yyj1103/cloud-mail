@@ -638,3 +638,9 @@ html[data-theme="xianxia"] .el-select__wrapper.is-focused {
         scroll-behavior: auto !important;
     }
 }
+
+@media (max-width: 767px) {
+    :root { --mobile-bar: #287eb5; --mobile-accent: #1378b7; --mobile-preview: #697887; }
+    html.dark { --mobile-bar: #213447; --mobile-accent: #62b5f5; --mobile-preview: #acb7c2; }
+    html[data-theme="xianxia"] { --mobile-bar: #383771; --mobile-accent: #b4b2ff; --mobile-preview: #bec6f5; }
+}

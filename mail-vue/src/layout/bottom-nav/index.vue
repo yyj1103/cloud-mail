@@ -2,14 +2,16 @@
   <!-- 手机端底部导航 + 右下角 + 按钮：只在 ≤767px 显示（纯 CSS media query，按屏幕宽度切，不用 User-Agent；窗口拉窄拉宽实时切换，不用刷新）。
        电脑端完全隐藏。私信聊天窗口内也隐藏（dmStore.inChat）。 -->
   <div class="mobile-chrome" v-show="chromeVisible">
-    <!-- 右下角蓝色圆形 + 按钮 -->
+    <!-- 右下角快捷菜单 -->
     <el-dropdown v-if="route.name !== 'me'" trigger="click" placement="top-end" @command="handleFabCommand">
       <button class="fab" :aria-label="$t('compose')">
-        <Icon icon="mdi:plus" width="28" height="28" />
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="m4 16 11-11 4 4L8 20l-5 1zM16 4l2-2q1-1 2 0l2 2q1 1 0 2l-2 2z"/>
+        </svg>
       </button>
       <template #dropdown>
         <el-dropdown-menu>
-          <el-dropdown-item command="compose">
+          <el-dropdown-item v-if="hasPerm('email:send')" command="compose">
             <Icon icon="quill:write" width="16" height="16" />
             <span>{{ $t('compose') }}</span>
           </el-dropdown-item>
@@ -29,13 +31,24 @@
       </template>
     </el-dropdown>
 
-    <!-- 底部导航：主页 / 联系人 / 设置 / 我的（游戏不占导航，从私信里的 + 号进） -->
+    <!-- 底部导航：邮件 / 私信 / 联系人 / 设置 / 我的（游戏不占导航，从私信里的 + 号进） -->
     <nav class="mobile-nav">
-      <button class="nav-item" :class="{ active: activeTab === 'email' }" @click="goHome">
+      <button class="nav-item" :class="{ active: ['email', 'star', 'send', 'draft', 'all-email'].includes(activeTab) }" @click="goHome">
         <span class="nav-icon">
-          <Icon icon="solar:home-bold" width="24" height="24" />
+          <svg width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none">
+            <rect x="2" y="4" width="20" height="16" rx="4"/><path d="m3 6 9 7 9-7"/>
+          </svg>
         </span>
-        <span class="nav-label">{{ $t('homeTab') }}</span>
+        <span class="nav-label">{{ $t('mailTab') }}</span>
+      </button>
+      <button class="nav-item" :class="{ active: activeTab === 'dm' }" @click="goDm">
+        <span class="nav-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round">
+            <path d="M21.5 11.5a9.5 8.5 0 0 1-12.8 8L3 21l1.5-4.3a9.5 8.5 0 1 1 17-5.2Z"/>
+          </svg>
+          <span v-if="dmStore.unread > 0" class="badge">{{ dmStore.unread > 99 ? '99+' : dmStore.unread }}</span>
+        </span>
+        <span class="nav-label">{{ $t('dm') }}</span>
       </button>
       <button class="nav-item" :class="{ active: activeTab === 'contacts' }" @click="goContacts">
         <Icon icon="si:user-alt-2-line" width="24" height="24" />
@@ -57,6 +70,7 @@
 </template>
 
 <script setup>
+import { hasPerm } from '@/perm/perm.js'
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Icon } from '@iconify/vue'
@@ -72,11 +86,11 @@ const userStore = useUserStore()
 
 const activeTab = computed(() => route.meta?.name || '')
 // 私信聊天窗口内隐藏整条底部导航 + FAB；其余手机页面都显示
-const chromeVisible = computed(() => !(route.name === 'dm' && dmStore.inChat))
+const chromeVisible = computed(() => route.name !== 'content' && !(route.name === 'dm' && dmStore.inChat))
 const initial = computed(() => (userStore.user?.name || userStore.user?.email || '我').charAt(0).toUpperCase())
 
 function goHome() {
-  // 第一个 tab 是主页：跳到收件箱（主页路由 /inbox，name 为 'email'）
+  // 邮件入口返回收件箱
   if (route.name !== 'email') {
     router.push({ name: 'email' })
   }
@@ -126,12 +140,12 @@ function handleFabCommand(cmd) {
     display: block;
   }
 
-  // 右下角蓝色圆形 + 按钮，浮在悬浮胶囊导航上方（胶囊顶边在 12+56=68px 处，+ 按钮底边在 84px，留 16px 空隙）
+  // 右下角快捷菜单，浮在悬浮胶囊导航上方（胶囊顶边在 12+56=68px 处，+ 按钮底边在 84px，留 16px 空隙）
   .fab {
     position: fixed;
     right: 16px;
     bottom: calc(84px + env(safe-area-inset-bottom, 0px));
-    z-index: 300;
+    z-index: 9;
     width: 56px;
     height: 56px;
     border: none;
@@ -145,19 +159,22 @@ function handleFabCommand(cmd) {
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
   }
 
-  // 底部四个导航：Telegram 式悬浮圆角胶囊——不贴满全宽、不贴底边，
+  // 底部五个导航：Telegram 式悬浮圆角胶囊——不贴满全宽、不贴底边，
   // 左右各留 16px、底边留 12px（再加手势条安全距离），圆角 28px，带阴影
   .mobile-nav {
     position: fixed;
     left: 16px;
     right: 16px;
     bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-    z-index: 300;
+    z-index: 9;
     height: 56px;
     border-radius: 28px;
     background: var(--el-bg-color);
     border: 1px solid var(--el-border-color-lighter);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 4px 18px rgb(0 30 60 / 12%);
+    padding: 3px;
+    backdrop-filter: blur(18px);
+    background: color-mix(in srgb, var(--el-bg-color) 92%, transparent);
     display: flex;
     box-sizing: border-box;
   }
@@ -176,8 +193,10 @@ function handleFabCommand(cmd) {
     cursor: pointer;
     color: var(--el-text-color-secondary);
 
-    &.active {
-      color: var(--el-color-primary);
+    border-radius: 25px;
+    &:active, &.active {
+      background: color-mix(in srgb, var(--el-color-primary) 12%, transparent);
+      color: var(--mobile-accent);
     }
   }
 
@@ -217,9 +236,27 @@ function handleFabCommand(cmd) {
     align-items: center;
     justify-content: center;
     background: var(--el-color-primary-light-7);
-    color: var(--el-color-primary);
+    color: var(--mobile-accent);
     font-size: 13px;
     font-weight: bold;
   }
 }
+@media (max-width: 767px) {
+  .badge {
+    position: absolute;
+    top: -3px;
+    left: 65%;
+    padding: 0 4px;
+    min-width: 16px;
+    line-height: 16px;
+    border-radius: 10px;
+    background: var(--el-color-primary);
+    color: white;
+    font-size: 10px;
+  }
+  .nav-label { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .nav-item:focus-visible, .fab:focus-visible { outline: 2px solid var(--el-color-primary); }
+}
+
+
 </style>

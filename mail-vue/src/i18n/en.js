@@ -1,4 +1,6 @@
 const en = {
+    mailTab: 'Mail',
+    selectMail: 'Select message {name}',
     inbox: 'Inbox',
     compose: 'Compose',
     drafts: 'Drafts',

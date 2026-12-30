@@ -341,4 +341,18 @@ onBeforeUnmount(() => {
 .el-tooltip__trigger:first-child:focus-visible {
   outline: unset;
 }
+@media (max-width: 767px) {
+  .header {
+    padding-right: 12px;
+    gap: 4px;
+    background: var(--mobile-bar);
+    color: white;
+    .brand-name, .fs-clock, .writer, :deep(.mobile-search-button) { color: white; }
+    .writer, :deep(.mobile-search-button), :deep(.email-search) { width: 42px; height: 42px; }
+    .toolbar .avatar .avatar-text, .toolbar .avatar .avatar-img { border-radius: 50%; border: 1px solid #ffffff70; }
+    .toolbar .avatar .avatar-text { background: #ffffff26; color: white; font-size: 15px; font-weight: 600; }
+  }
+}
+
+
 </style>
