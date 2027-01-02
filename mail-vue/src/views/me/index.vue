@@ -42,10 +42,10 @@
           <span class="me-row-label">{{ $t('pushTitle') }}</span>
           <Icon class="me-arrow" icon="mingcute:right-line" width="18" height="18"/>
         </button>
-        <button v-if="isAdmin" class="me-row" @click="goDouyin">
+        <button v-if="canUseDouyin" class="me-row" @click="goDouyin">
           <span class="me-row-icon icon-douyin"><Icon icon="solar:video-library-bold" width="20" height="20"/></span>
           <span class="me-row-label">抖音去水印工作台</span>
-          <span class="me-row-value">仅管理员</span>
+          <span class="me-row-value">VIP可用</span>
           <Icon class="me-arrow" icon="mingcute:right-line" width="18" height="18"/>
         </button>
         <button class="me-row" @click="copyEmail">
@@ -112,7 +112,13 @@ const currentThemeLabel = computed(() => {
   return uiStore.dark ? t('originalDarkTheme') : t('originalLightTheme')
 })
 
-const isAdmin = computed(() => (userStore.user?.permKeys || []).includes('*'))
+const canUseDouyin = computed(() => {
+  const u = userStore.user || {}
+  if ((u.permKeys || []).includes('*')) return true
+  const roleName = (u.role?.name || '').trim()
+  const roleKey = (u.role?.key || '').trim()
+  return ['VIP用户', '至尊VIP新悦会员'].includes(roleName) || /vip/i.test(roleKey)
+})
 
 function goDouyin() {
   router.push({name: 'douyin'})

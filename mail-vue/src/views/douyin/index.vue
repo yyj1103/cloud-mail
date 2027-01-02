@@ -1,13 +1,13 @@
 <template>
-  <!-- 抖音去水印工作台（只做抖音，先只开放给管理员）：
+  <!-- 抖音去水印工作台（只做抖音，管理员 + VIP用户可用）：
        粘贴分享链接/整段文案 → 解析无水印直链 → 选画质下载/复制。
        服务器不存视频文件，历史只存元数据，直链过期点重新解析。 -->
   <div class="dy-page">
     <div class="dy-inner">
       <section class="dy-card">
         <h1 class="dy-title">抖音去水印工作台</h1>
-        <p class="dy-sub">粘贴抖音分享链接或整段分享文案，拿无水印原图/视频直链。只支持抖音，先只开放给管理员。</p>
-        <template v-if="isAdmin">
+        <p class="dy-sub">粘贴抖音分享链接或整段分享文案，拿无水印原图/视频直链。只支持抖音，管理员 + VIP用户可用。</p>
+        <template v-if="canUse">
           <el-input
             v-model="input"
             type="textarea"
@@ -21,7 +21,7 @@
           </div>
           <p v-if="error" class="dy-error">{{ error }}</p>
         </template>
-        <p v-else class="dy-error">这个功能先只开放给管理员。</p>
+        <p v-else class="dy-error">这个功能管理员 + VIP用户可用。</p>
       </section>
 
       <section v-if="result" class="dy-card">
@@ -88,7 +88,7 @@
         </template>
       </section>
 
-      <section v-if="isAdmin" class="dy-card">
+      <section v-if="canUse" class="dy-card">
         <div class="dy-history-head">
           <span class="dy-section-label" style="margin:0">解析历史</span>
           <el-button size="small" text :loading="historyLoading" @click="loadHistory">刷新</el-button>
@@ -107,7 +107,7 @@
         </div>
       </section>
 
-      <div class="dy-version">抖音工作台 v1 · 2027-01-02</div>
+      <div class="dy-version">抖音工作台 v2 · 2027-01-02</div>
     </div>
   </div>
 </template>
@@ -119,7 +119,13 @@ import {useUserStore} from '@/store/user.js'
 import {parseDouyin, douyinHistory, deleteDouyinHistory} from '@/request/douyin.js'
 
 const userStore = useUserStore()
-const isAdmin = computed(() => (userStore.user?.permKeys || []).includes('*'))
+const canUse = computed(() => {
+  const u = userStore.user || {}
+  if ((u.permKeys || []).includes('*')) return true
+  const roleName = (u.role?.name || '').trim()
+  const roleKey = (u.role?.key || '').trim()
+  return ['VIP用户', '至尊VIP新悦会员'].includes(roleName) || /vip/i.test(roleKey)
+})
 
 const input = ref('')
 const loading = ref(false)
@@ -175,7 +181,7 @@ function reparse(item) {
 }
 
 async function loadHistory() {
-  if (!isAdmin.value) return
+  if (!canUse.value) return
   historyLoading.value = true
   try {
     const data = await douyinHistory()

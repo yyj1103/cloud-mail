@@ -3,7 +3,7 @@ import result from '../model/result';
 import BizError from '../error/biz-error';
 import userContext from '../security/user-context';
 
-// 抖音去水印工作台（只做抖音，先只开放给管理员）。
+// 抖音去水印工作台（只做抖音，管理员 + VIP用户可用，普通用户不行）。
 // 原理：分享文案里提取抖音链接 → 跟随短链跳转拿作品 ID →
 // 抖音详情接口（api.amemv.com，免登录）拿标题/作者/封面/播放地址 →
 // 播放地址去掉水印标记（playwm→play），并用 vid 走 aweme.snssdk.com
@@ -12,18 +12,32 @@ import userContext from '../security/user-context';
 // 参考过开源项目 jiuhunwl/short_videos 的 Workers 版确认接口原理
 // （其许可为非商业协议，本实现为按原理自写的最小版本，未复制其代码）。
 
-const VERSION = 'douyin-workbench-v1-20270102';
+const VERSION = 'douyin-workbench-v2-20270102';
 const MOBILE_UA = 'Mozilla/5.0 (Linux; Android 13; 2210132C Build/TKQ1.220829.002) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/123.0.0.0 Mobile Safari/537.36';
 const DESKTOP_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36';
 const RATE_LIMIT_PER_HOUR = 60;
 const HISTORY_KEEP = 100;
 
-function requireAdmin(c) {
-const user = userContext.getUser(c);
-if (!user || user.email!== c.env.admin) {
-throw new BizError('抖音工作台先只开放给管理员', 403);
-}
-return user;
+// 权限集中一处：管理员，或角色为「VIP用户」（用户口中的至尊VIP新悦会员）。
+// 角色名在 D1 的 role 表里（后台可改名），所以现查数据库认名字/key，
+// 不靠登录缓存里的旧角色信息；改名成至尊VIP新悦会员也能认。
+const VIP_ROLE_NAMES = ['VIP用户', '至尊VIP新悦会员'];
+
+async function requireDouyinAccess(c) {
+	const user = userContext.getUser(c);
+	if (!user) throw new BizError('抖音工作台只开放给管理员和VIP用户', 403);
+	if (user.email === c.env.admin) return user;
+	try {
+		const row = await c.env.db.prepare(
+			`SELECT r.name AS roleName, r.key AS roleKey
+			 FROM user u LEFT JOIN role r ON r.role_id = u.type
+			 WHERE u.user_id = ?`
+		).bind(user.userId).first();
+		const name = row && row.roleName ? String(row.roleName).trim() : '';
+		const key = row && row.roleKey ? String(row.roleKey).trim() : '';
+		if (VIP_ROLE_NAMES.includes(name) || /vip/i.test(key)) return user;
+	} catch (_) {}
+	throw new BizError('抖音工作台只开放给管理员和VIP用户', 403);
 }
 
 async function ensureTable(c) {
@@ -260,7 +274,7 @@ return qualities;
 }
 
 app.post('/douyin/parse', async (c) => {
-const user = requireAdmin(c);
+const user = await requireDouyinAccess(c);
 const params = await c.req.json().catch(() => null);
 const text = params && typeof params.text === 'string'? params.text.slice(0, 4000): '';
 if (!text.trim()) throw new BizError('先粘贴抖音分享链接或整段分享文案', 400);
@@ -365,7 +379,7 @@ return c.json(result.ok(data));
 });
 
 app.get('/douyin/history', async (c) => {
-const user = requireAdmin(c);
+const user = await requireDouyinAccess(c);
 await ensureTable(c);
 const rows = await c.env.db.prepare(
 `SELECT id, aweme_id AS awemeId, source_url AS sourceUrl, title, author, cover, type, created_at AS createdAt
@@ -375,7 +389,7 @@ return c.json(result.ok({ version: VERSION, list: rows.results || []}));
 });
 
 app.delete('/douyin/history/:id', async (c) => {
-const user = requireAdmin(c);
+const user = await requireDouyinAccess(c);
 const id = Number(c.req.param('id'));
 if (!Number.isInteger(id) || id <= 0) throw new BizError('记录不对', 400);
 await ensureTable(c);
