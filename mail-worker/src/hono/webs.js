@@ -26,4 +26,5 @@ import '../api/dance-api'
 import '../api/vrace-api'
 import '../api/push-api'
 import '../api/encrypted-api'
+import '../api/douyin-api'
 export default app;

@@ -42,6 +42,12 @@
           <span class="me-row-label">{{ $t('pushTitle') }}</span>
           <Icon class="me-arrow" icon="mingcute:right-line" width="18" height="18"/>
         </button>
+        <button v-if="isAdmin" class="me-row" @click="goDouyin">
+          <span class="me-row-icon icon-douyin"><Icon icon="solar:video-library-bold" width="20" height="20"/></span>
+          <span class="me-row-label">抖音去水印工作台</span>
+          <span class="me-row-value">仅管理员</span>
+          <Icon class="me-arrow" icon="mingcute:right-line" width="18" height="18"/>
+        </button>
         <button class="me-row" @click="copyEmail">
           <span class="me-row-icon icon-mail"><Icon icon="eva:email-fill" width="20" height="20"/></span>
           <span class="me-row-label">{{ $t('emailAccount') }}</span>
@@ -105,6 +111,12 @@ const currentThemeLabel = computed(() => {
   if (uiStore.xianxia !== false) return t('xianxiaTheme')
   return uiStore.dark ? t('originalDarkTheme') : t('originalLightTheme')
 })
+
+const isAdmin = computed(() => (userStore.user?.permKeys || []).includes('*'))
+
+function goDouyin() {
+  router.push({name: 'douyin'})
+}
 
 function goSetting() {
   router.push({name: 'setting'})
@@ -304,6 +316,7 @@ async function clickLogout() {
 .icon-theme { background: #8b5cf6; }
 .icon-push { background: #f59e0b; }
 .icon-mail { background: #06b6d4; }
+.icon-douyin { background: #111827; }
 .icon-game { background: #ef4444; }
 .icon-piano { background: #ec4899; }
 .icon-car { background: #3b82f6; }

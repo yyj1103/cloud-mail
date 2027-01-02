@@ -53,6 +53,17 @@ const routes = [
                 }
             },
             {
+                // 抖音去水印工作台（只做抖音，先只开放给管理员，入口在「我的」页）
+                path: '/douyin',
+                name: 'douyin',
+                component: () => import('@/views/douyin/index.vue'),
+                meta: {
+                    title: 'douyin',
+                    name: 'douyin',
+                    menu: false
+                }
+            },
+            {
                 path: '/starred',
                 name: 'star',
                 component: () => import('@/views/star/index.vue'),
